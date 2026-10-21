@@ -149,40 +149,38 @@ export const LoginForm: React.FC = () => {
                 <p className="text-sand-600 text-xs font-light text-center max-w-[280px]">Begin your tranquil healing journey.</p>
               </div>
 
-              {/* Guest Access */}
-              <div className="mb-4 rounded-xl border border-amber-800/20 bg-white/85 p-3.5 shadow-sm backdrop-blur-sm">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-900">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
-                    Continue as Guest (Demo)
-                  </span>
-                  <span className="text-[10px] font-medium text-sand-500">No login required</span>
-                </div>
+              {/* Guest Access — Un-boxed, calm, minimalist */}
+              <div className="mb-3">
+                <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-sand-500 text-center mb-2">
+                  Explore as Guest
+                </p>
                 <div className="grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
                     onClick={() => handleGuestAccess('patient')}
-                    className="flex flex-col items-center justify-center rounded-lg bg-amber-800 hover:bg-amber-900 text-white px-3 py-2 text-xs font-semibold shadow-sm transition-all"
+                    className="h-10 rounded-lg border border-sand-300/80 bg-organic-terracotta/35 hover:bg-organic-terracotta/65 text-sand-800 text-xs font-medium tracking-wide transition-colors flex items-center justify-center"
                   >
-                    <span>Patient Portal</span>
-                    <span className="text-[10px] font-normal text-amber-100/90 mt-0.5">Labs • Meds • Care</span>
+                    Patient Portal
                   </button>
                   <button
                     type="button"
                     onClick={() => handleGuestAccess('doctor')}
-                    className="flex flex-col items-center justify-center rounded-lg bg-olive-700 hover:bg-olive-800 text-white px-3 py-2 text-xs font-semibold shadow-sm transition-all"
+                    className="h-10 rounded-lg border border-sand-300/80 bg-organic-terracotta/35 hover:bg-organic-terracotta/65 text-sand-800 text-xs font-medium tracking-wide transition-colors flex items-center justify-center"
                   >
-                    <span>Doctor Portal</span>
-                    <span className="text-[10px] font-normal text-olive-100/90 mt-0.5">Queue • Dossiers</span>
+                    Doctor Portal
                   </button>
                 </div>
               </div>
 
-              {/* Google Button at the top */}
+              <div className="flex items-center gap-3 mb-3 text-sand-400 text-xs before:content-[''] before:h-px before:flex-1 before:bg-sand-200 after:content-[''] after:h-px after:flex-1 after:bg-sand-200" role="separator" aria-label="Sign in methods">
+                <span>or sign in</span>
+              </div>
+
+              {/* Google Button */}
               <Button
                 type="button"
                 variant="outline"
-                className="w-full mb-3 py-2 text-sm font-medium border border-sand-200 bg-transparent hover:bg-sand-50/50 hover:border-sand-300 text-sand-700 transition-colors h-10 shadow-sm"
+                className="w-full mb-3 py-2 text-sm font-medium border border-sand-300/80 bg-transparent hover:bg-sand-50/50 hover:border-sand-400 text-sand-700 transition-colors h-10"
                 onClick={handleGoogleSignIn}
                 disabled={loading}
               >
@@ -191,10 +189,6 @@ export const LoginForm: React.FC = () => {
                 </svg>
                 Continue with Google
               </Button>
-
-              <div className="flex items-center gap-3 mb-3 text-sand-500 text-xs before:content-[''] before:h-px before:flex-1 before:bg-sand-200 after:content-[''] after:h-px after:flex-1 after:bg-sand-200" role="separator" aria-label="Alternative sign in methods">
-                <span>or sign in with email</span>
-              </div>
 
               {displayError && (
                 <div className="flex items-start gap-2 bg-red-50/80 border border-red-200 rounded-lg py-2 px-3 mb-4 text-red-700 text-xs leading-relaxed" role="alert">

@@ -52,7 +52,7 @@ export function buildGuestAuthState(persona: GuestPersona): AuthState {
       accountType: 'doctor',
       accountStatus: 'active',
       mustChangePassword: false,
-      avatarUrl: '/magdy-yacoub.webp',
+      avatarUrl: null,
       createdAt: nowIso,
       updatedAt: nowIso,
     };
@@ -113,7 +113,7 @@ export function buildGuestAuthState(persona: GuestPersona): AuthState {
     accountType: 'patient',
     accountStatus: 'active',
     mustChangePassword: false,
-    avatarUrl: '/sameera moussa.webp',
+    avatarUrl: null,
     createdAt: nowIso,
     updatedAt: nowIso,
   };

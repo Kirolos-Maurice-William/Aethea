@@ -229,13 +229,13 @@ export const DoctorMap: React.FC<DoctorMapProps> = ({
 
           {/* Contextual Action Bar Overlay (Floating Card) */}
           {selectedPlace && (
-            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 w-[92%] max-w-lg bg-white/95 backdrop-blur-md shadow-xl rounded-2xl p-5 border border-white/50 z-20 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all duration-300">
-              <div className="flex-1">
-                <h3 className="font-bold text-sand-900 text-lg leading-tight">{selectedPlace.name}</h3>
-                <p className="text-sm text-sand-500 mt-1 line-clamp-2">{selectedPlace.address || 'Address not available'}</p>
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 w-[92%] max-w-lg bg-surface-card/95 backdrop-blur-md shadow-md rounded-lg p-4 border border-sand-200/80 z-20 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all">
+              <div className="flex-1 min-w-0">
+                <h3 className="font-serif font-semibold text-sand-900 text-lg leading-tight truncate">{selectedPlace.name}</h3>
+                <p className="text-xs text-sand-500 mt-1 line-clamp-2">{selectedPlace.address || 'Address not available'}</p>
                 {selectedPlaceRoute && (
-                  <p className="mt-2 inline-flex rounded-full bg-sand-100 px-3 py-1 text-sm font-medium text-sand-700 border border-sand-200">
-                    ETA: {selectedPlaceRoute.durationText} • {selectedPlaceRoute.distanceText} via {selectedPlaceRoute.mode}
+                  <p className="mt-1.5 text-xs font-semibold text-sand-700">
+                    ETA: {selectedPlaceRoute.durationText} · {selectedPlaceRoute.distanceText} ({selectedPlaceRoute.mode})
                   </p>
                 )}
               </div>
@@ -243,7 +243,7 @@ export const DoctorMap: React.FC<DoctorMapProps> = ({
                 <Button 
                   variant="outline" 
                   size="default"
-                  className="flex-1 justify-center shadow-sm bg-white"
+                  className="flex-1 justify-center bg-white text-xs h-9"
                   onClick={() => onEstimateRoute(selectedPlace)}
                   disabled={routeLoadingPlaceId === selectedPlace.id}
                 >
@@ -255,7 +255,7 @@ export const DoctorMap: React.FC<DoctorMapProps> = ({
                   rel="noreferrer"
                   className="no-underline flex-1 flex"
                 >
-                  <Button variant="dark" size="default" className="w-full justify-center shadow-md">
+                  <Button variant="dark" size="default" className="w-full justify-center text-xs h-9">
                     Maps
                   </Button>
                 </a>
@@ -265,30 +265,28 @@ export const DoctorMap: React.FC<DoctorMapProps> = ({
         </div>
       </div>
 
-      {/* ── Right Column: Segmented Tabs & Lists ─────────── */}
-      <div className="w-full lg:w-2/5 flex flex-col h-[600px] lg:h-[700px] bg-surface-card rounded-lg p-4 shadow-sm border border-sand-200">
-        {/* Segmented Tabs */}
-        <Tabs className="mb-4">
-          <TabsList className="bg-sand-100 p-1 rounded-md flex w-full">
-            {(['doctors', 'hospitals', 'pharmacies'] as const).map((tab) => (
-              <TabsTrigger
-                key={tab}
-                active={activeTab === tab}
-                onClick={() => setActiveTab(tab)}
-                className={cn(
-                  "flex-1 px-4 py-2 rounded text-sm font-medium transition-all duration-200", 
-                  activeTab === tab 
-                    ? "bg-white text-sand-900 shadow-sm" 
-                    : "text-sand-600 hover:text-sand-900 hover:bg-sand-200/50"
-                )}
-              >
-                {tab.charAt(0).toUpperCase() + tab.slice(1)}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+      {/* ── Right Column: Open Minimalist Tabs & Hairline List (No outer box) ─────────── */}
+      <div className="w-full lg:w-2/5 flex flex-col h-[600px] lg:h-[700px]">
+        {/* Minimalist Hairline Tabs */}
+        <div className="flex border-b border-sand-200 mb-3">
+          {(['doctors', 'hospitals', 'pharmacies'] as const).map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setActiveTab(tab)}
+              className={cn(
+                "flex-1 pb-3 text-xs font-semibold uppercase tracking-[0.14em] transition-colors border-b-2 -mb-[1px]", 
+                activeTab === tab 
+                  ? "border-sand-900 text-sand-900" 
+                  : "border-transparent text-sand-400 hover:text-sand-700"
+              )}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
 
-        {/* Flat List Content (No nested bordered boxes) */}
+        {/* Flat Hairline List Content */}
         <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar flex flex-col min-h-0">
           {loading ? (
             <div className="flex-1 flex items-center justify-center">
@@ -296,35 +294,33 @@ export const DoctorMap: React.FC<DoctorMapProps> = ({
             </div>
           ) : activePlaces.length === 0 ? (
             <div className="text-center py-12 px-4 my-auto">
-              <p className="text-sm text-sand-600">No {activeTab} found in this area.</p>
+              <p className="text-sm text-sand-500">No {activeTab} found in this area.</p>
             </div>
           ) : (
-            <List className="flex flex-col divide-y divide-sand-200 bg-transparent border-0 p-0 shadow-none">
+            <div className="flex flex-col divide-y divide-sand-200/80">
               {activePlaces.map((place) => {
                 const isSelected = selectedPlaceId === place.id;
                 
                 return (
-                  <ListItem
+                  <div
                     key={place.id}
-                    interactive
-                    selected={isSelected}
                     onClick={() => setSelectedPlaceId(place.id)}
                     className={cn(
-                      "flex flex-col gap-1.5 py-4 px-3 transition-colors rounded-none border-0",
+                      "flex flex-col gap-1.5 py-4 px-3 transition-colors cursor-pointer rounded-md",
                       isSelected 
-                        ? "bg-sand-100/80" 
-                        : "bg-transparent hover:bg-sand-50/70"
+                        ? "bg-organic-terracotta/35" 
+                        : "hover:bg-sand-100/50"
                     )}
                   >
                     <div className="flex justify-between items-start gap-4">
-                      <div className="flex-1">
-                        <h4 className={cn("font-semibold text-base leading-tight", isSelected ? "text-sand-900" : "text-sand-800")}>
+                      <div className="flex-1 min-w-0">
+                        <h4 className={cn("font-serif text-lg leading-snug", isSelected ? "text-sand-900 font-semibold" : "text-sand-800 font-medium")}>
                           {place.name}
                         </h4>
-                        <p className="text-sm text-sand-500 mt-1 leading-relaxed">{place.address}</p>
+                        <p className="text-xs text-sand-500 mt-0.5 leading-relaxed">{place.address}</p>
                       </div>
                       <div className="text-right whitespace-nowrap shrink-0">
-                        <span className="text-xs font-bold text-sand-600">
+                        <span className="text-xs font-semibold text-sand-500">
                           {place.distanceKm.toFixed(1)} km
                         </span>
                       </div>
@@ -333,22 +329,22 @@ export const DoctorMap: React.FC<DoctorMapProps> = ({
                     <div className="flex items-center gap-4 text-xs font-medium mt-1">
                       {place.openNow !== null && (
                         <span className="flex items-center gap-1.5">
-                          <span className={cn("w-2 h-2 rounded-full", place.openNow ? "bg-emerald-500" : "bg-red-400")} />
-                          <span className={place.openNow ? "text-emerald-700" : "text-red-700"}>
+                          <span className={cn("w-1.5 h-1.5 rounded-full", place.openNow ? "bg-olive-600" : "bg-sand-400")} />
+                          <span className={place.openNow ? "text-olive-700" : "text-sand-500"}>
                             {place.openNow ? 'Open Now' : 'Closed'}
                           </span>
                         </span>
                       )}
                       {place.rating !== null && (
-                        <span className="text-amber-600 flex items-center gap-1">
+                        <span className="text-sand-600 flex items-center gap-1">
                           ★ {place.rating.toFixed(1)}
                         </span>
                       )}
                     </div>
-                  </ListItem>
+                  </div>
                 );
               })}
-            </List>
+            </div>
           )}
         </div>
       </div>

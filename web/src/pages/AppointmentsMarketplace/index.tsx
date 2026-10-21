@@ -10,7 +10,9 @@ import { medicalApi, type MarketplaceSchedulePost } from '../../services/medical
 import { cn } from '../../lib/utils';
 import { FeatureHeader } from '../../components/FeatureHeader';
 import { SearchBar } from '../../components/ui/SearchBar';
+import { FilterSelect } from '../../components/ui/FilterSelect';
 import { MEDICAL_SPECIALTIES } from '../../constants/medicalSpecialties';
+import { Stethoscope } from 'lucide-react';
 
 const SPECIALTIES = [
   'All Specialties',
@@ -174,72 +176,65 @@ function ReserveModal({
 
   return (
     <div className="flex flex-col h-full bg-surface-card">
-      {/* Premium Header Section */}
-      <div className="relative p-8 pb-6 border-b border-sand-100">
+      {/* Header Section */}
+      <div className="relative p-8 pb-6 border-b border-sand-200/70">
         <div className="flex items-center gap-4 mb-4">
-          <div className="w-16 h-16 rounded-lg bg-sand-50 flex items-center justify-center border border-sand-200 shadow-sm">
-            {post.doctor.photoUrl ? (
-              <img src={post.doctor.photoUrl} alt={post.doctor.firstName} loading="lazy" className="w-full h-full object-cover rounded-lg" />
-            ) : (
-              <span className="text-xl font-black text-amber-600 uppercase">{post.doctor.firstName[0]}{post.doctor.lastName[0]}</span>
-            )}
+          <div className="w-12 h-12 rounded-lg bg-organic-terracotta/40 flex items-center justify-center text-sand-800 shrink-0">
+            <Stethoscope size={22} strokeWidth={1.5} />
           </div>
           <div>
-            <span className="text-[10px] font-black text-amber-600 uppercase tracking-[0.2em] block mb-1">Appointment Booking</span>
-            <h3 className="text-2xl font-black text-sand-900 tracking-tight m-0">Dr. {post.doctor.firstName} {post.doctor.lastName}</h3>  
-            <p className="text-sm font-bold text-sand-400 mt-1 uppercase tracking-wider">{post.doctor.specialty}</p>
+            <span className="text-[10px] font-medium text-sand-500 uppercase tracking-[0.2em] block mb-0.5">Appointment Booking</span>
+            <h3 className="font-serif text-2xl font-semibold text-sand-900 tracking-tight m-0">Dr. {post.doctor.firstName} {post.doctor.lastName}</h3>  
+            <p className="text-xs font-medium text-sand-500 mt-0.5 uppercase tracking-wider">{post.doctor.specialty}</p>
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-4 items-center">
-          <div className="flex items-center gap-2 px-3 py-1.5 bg-surface rounded-lg border border-sand-100">
-            <svg className="w-3.5 h-3.5 text-sand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-            <span className="text-[11px] font-black text-sand-600">{new Date(post.schedule.scheduleDate).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span>
-          </div>
+        <div className="flex flex-wrap gap-4 items-center text-xs text-sand-600 pt-2">
+          <span>
+            {new Date(post.schedule.scheduleDate).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+          </span>
           {clinicAddress && (
-             <div className="flex items-center gap-2 px-3 py-1.5 bg-surface rounded-lg border border-sand-100 max-w-[200px]">
-                <svg className="w-3.5 h-3.5 text-sand-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-                <span className="text-[11px] font-black text-sand-600 truncate">{clinicAddress}</span>
-             </div>
+            <>
+              <span className="text-sand-300">·</span>
+              <span className="truncate max-w-[260px]">{clinicAddress}</span>
+            </>
           )}
           {travelDurationSeconds !== null && (
-             <div className="flex items-center gap-2 px-3 py-1.5 bg-sand-50 border border-sand-200 rounded-lg max-w-[220px]" title="Estimated driving/travel duration to clinic">
-                <span className="text-xs">🚗</span>
-                <span className="text-[11px] font-black text-sand-900 truncate">
-                  Est. Travel: {Math.round(travelDurationSeconds / 60)} mins
-                </span>
-             </div>
+            <>
+              <span className="text-sand-300">·</span>
+              <span className="font-medium text-sand-800">
+                Est. travel: {Math.round(travelDurationSeconds / 60)} mins
+              </span>
+            </>
           )}
         </div>
       </div>
 
-      <div className="p-8 space-y-8 overflow-y-auto max-h-[60vh] scrollbar-hide">
+      <div className="p-8 space-y-8 overflow-y-auto max-h-[65vh] custom-scrollbar">
         {/* Slot Selection */}
         <section>
           <div className="flex justify-between items-center mb-4">
-            <h4 className="text-[10px] font-black text-sand-400 uppercase tracking-widest">
-              {post.schedule.bookingMode === 'token' ? 'Select Walk-in Queue Ticket' : 'Select Appointment Time Slot'}
+            <h4 className="text-[11px] font-semibold text-sand-500 uppercase tracking-[0.16em]">
+              {post.schedule.bookingMode === 'token' ? 'Select Walk-in Queue Ticket' : 'Select Time Slot'}
             </h4>
-            <span className="text-[10px] font-bold text-amber-600 bg-sand-50 px-2 py-0.5 rounded-lg">
-              {activeSlotsCount} {post.schedule.bookingMode === 'token' ? 'tickets' : 'appointments'} open
+            <span className="text-xs font-medium text-sand-600">
+              {activeSlotsCount} {post.schedule.bookingMode === 'token' ? 'tickets' : 'slots'} open
             </span>
           </div>
 
           {isBookingClosed && (
-            <div className="p-4 mb-4 bg-amber-50/60 border border-amber-200/50 rounded-lg text-amber-800 text-[11px] font-semibold leading-relaxed">
-              ⚠️ Booking is closed for today. Appointments must be booked at least the day before the schedule calendar date.
-            </div>
+            <p className="mb-4 text-sand-600 text-xs leading-relaxed border-l-2 border-sand-400 pl-3 py-1">
+              Booking is closed for today. Appointments must be booked at least the day before the schedule date.
+            </p>
           )}
 
           {activeSlotsCount === 0 && !isBookingClosed && (
-            <div className="p-4 mb-4 bg-red-50/50 rounded-lg border border-red-100/50 text-center">
-              <p className="text-[11px] font-black text-red-600 uppercase tracking-widest m-0">
-                {post.schedule.bookingMode === 'token' ? 'Walk-in Queue has no active tickets for this date' : 'No active appointments remaining for this date'}
-              </p>
-            </div>
+            <p className="mb-4 text-xs font-medium text-sand-500">
+              {post.schedule.bookingMode === 'token' ? 'Walk-in Queue has no active tickets for this date.' : 'No active appointments remaining for this date.'}
+            </p>
           )}
           
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             {Array.from({ length: post.schedule.maxPatients }, (_, i) => i).map((slotIndex) => {
               const slotStart = new Date(new Date(post.schedule.startAt).getTime() + slotIndex * slotDurationMs);
               const isBooked = post.schedule.bookedSlotIndexes.includes(slotIndex);
@@ -252,52 +247,52 @@ function ReserveModal({
 
               if (isBooked) {
                 isDisabled = true;
-                buttonClasses = "bg-amber-50 border-amber-200 text-amber-700 cursor-not-allowed opacity-80";
+                buttonClasses = "bg-sand-100/60 border-sand-200/60 text-sand-400 cursor-not-allowed";
                 content = (
                   <>
-                    <p className="text-xs font-black text-amber-800">
+                    <p className="text-xs font-semibold text-sand-500">
                       {post.schedule.bookingMode === 'token'
                         ? `Ticket #${slotIndex + 1}`
                         : slotStart.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hour12: true })}
                     </p>
-                    <p className="text-[9px] font-bold mt-1 text-amber-600 uppercase tracking-wider">Reserved</p>
+                    <p className="text-[10px] mt-0.5 text-sand-400 uppercase tracking-wider">Reserved</p>
                   </>
                 );
               } else if (isPast) {
                 isDisabled = true;
-                buttonClasses = "bg-sand-100/50 border-sand-200/50 text-sand-400 cursor-not-allowed opacity-60";
+                buttonClasses = "bg-sand-100/40 border-sand-200/40 text-sand-400 cursor-not-allowed opacity-60";
                 content = (
                   <>
-                    <p className="text-xs font-black text-sand-500">
+                    <p className="text-xs font-semibold text-sand-400">
                       {post.schedule.bookingMode === 'token'
                         ? `Ticket #${slotIndex + 1}`
                         : slotStart.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hour12: true })}
                     </p>
-                    <p className="text-[9px] font-bold mt-1 text-sand-400 uppercase tracking-wider">
-                      {isBookingClosed ? 'Expired' : 'Time Passed'}
+                    <p className="text-[10px] mt-0.5 text-sand-400 uppercase tracking-wider">
+                      {isBookingClosed ? 'Closed' : 'Passed'}
                     </p>
                   </>
                 );
               } else {
                 buttonClasses = isSelected
-                  ? "bg-nescafe border-nescafe text-white shadow-sm shadow-nescafe/30 scale-[1.02]"
-                  : "bg-surface-card border-sand-100 hover:border-sand-500 hover:shadow-sm text-sand-900";
+                  ? "bg-sand-900 border-sand-900 text-white"
+                  : "bg-surface border-sand-200 hover:border-sand-400 text-sand-900";
                 content = post.schedule.bookingMode === 'token' ? (
                   <>
-                    <p className={cn("text-xs font-black", isSelected ? "text-white" : "text-sand-900 group-hover:text-amber-600")}>
+                    <p className={cn("text-xs font-semibold", isSelected ? "text-white" : "text-sand-900")}>
                       Ticket #{slotIndex + 1}
                     </p>
-                    <p className={cn("text-[9px] font-bold mt-1", isSelected ? "text-sand-100" : "text-sand-400")}>
-                      Est. wait: ~{slotIndex * 15} mins
+                    <p className={cn("text-[10px] mt-0.5", isSelected ? "text-sand-200" : "text-sand-500")}>
+                      ~{slotIndex * 15}m wait
                     </p>
                   </>
                 ) : (
                   <>
-                    <p className={cn("text-xs font-black", isSelected ? "text-white" : "text-sand-900 group-hover:text-amber-600")}>
+                    <p className={cn("text-xs font-semibold", isSelected ? "text-white" : "text-sand-900")}>
                       {slotStart.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hour12: true })}
                     </p>
-                    <p className={cn("text-[9px] font-bold mt-1", isSelected ? "text-sand-100" : "text-sand-400")}>
-                      {post.schedule.slotDurationMins} min slot
+                    <p className={cn("text-[10px] mt-0.5", isSelected ? "text-sand-200" : "text-sand-500")}>
+                      {post.schedule.slotDurationMins} mins
                     </p>
                   </>
                 );
@@ -310,7 +305,7 @@ function ReserveModal({
                   disabled={isDisabled}
                   onClick={() => setSelectedSlotIndex(slotIndex)}
                   className={cn(
-                    "p-3 rounded-lg border transition-all text-center group min-h-[72px] flex flex-col items-center justify-center",
+                    "p-3 rounded-md border transition-colors text-center min-h-[64px] flex flex-col items-center justify-center",
                     buttonClasses
                   )}
                 >
@@ -325,56 +320,47 @@ function ReserveModal({
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Reason for Visit */}
             <div>
-              <h4 className="text-[10px] font-black text-sand-400 uppercase tracking-widest mb-4">Consultation Details</h4>
+              <h4 className="text-[11px] font-semibold text-sand-500 uppercase tracking-[0.16em] mb-3">Consultation Notes</h4>
               <textarea
                 rows={3}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="Briefly describe your symptoms or reason for the visit..."
                 required
-                className="w-full bg-surface border border-sand-100 rounded-lg p-4 text-sm font-medium text-sand-900 placeholder:text-sand-400 focus:bg-surface-card focus:ring-2 focus:ring-sand-100 focus:border-nescafe transition-all outline-none min-h-[100px]"
+                className="w-full bg-surface border border-sand-200/80 rounded-lg p-3.5 text-sm text-sand-900 placeholder:text-sand-400 focus:bg-white focus:border-sand-400 transition-colors outline-none min-h-[96px]"
               />
             </div>
 
-            {/* Health Data Sharing */}
+            {/* Health Data Sharing (Minimalist toggle row) */}
             <div 
               onClick={() => setShareHealthData(!shareHealthData)}
-              className={cn(
-                "p-4 rounded-lg border transition-all cursor-pointer flex items-center gap-4",
-                shareHealthData ? "bg-sand-50/50 border-sand-200 shadow-sm" : "bg-surface-card border-sand-100 hover:bg-surface"
-              )}
+              className="py-3 border-y border-sand-200/80 cursor-pointer flex items-center justify-between gap-4"
             >
-              <div className={cn(
-                "w-10 h-10 rounded-lg flex items-center justify-center transition-all",
-                shareHealthData ? "bg-nescafe text-white shadow-sm shadow-nescafe/20" : "bg-sand-100 text-sand-400"
-              )}>
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-              </div>
-              <div className="flex-1">
-                <p className="text-[11px] font-black text-sand-900 uppercase tracking-wider">Share Health Records</p>
-                <p className="text-[10px] font-bold text-sand-400 mt-0.5">Let Dr. {post.doctor.lastName} review your past results</p>
+              <div>
+                <p className="text-xs font-semibold text-sand-900">Share Health Records</p>
+                <p className="text-xs text-sand-500 mt-0.5">Allow Dr. {post.doctor.lastName} to review your lab reports during this visit</p>
               </div>
               <div className={cn(
-                "w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all",
-                shareHealthData ? "border-nescafe bg-nescafe" : "border-sand-200"
+                "w-5 h-5 rounded border flex items-center justify-center transition-colors shrink-0",
+                shareHealthData ? "border-sand-900 bg-sand-900" : "border-sand-300 bg-white"
               )}>
-                {shareHealthData && <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" /></svg>}
+                {shareHealthData && <svg className="w-3.5 h-3.5 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" /></svg>}
               </div>
             </div>
 
             {/* Actions */}
-            <div className="flex flex-col-reverse sm:flex-row gap-3 pt-4">
+            <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
               <button 
                 type="button" 
                 onClick={onClose}
-                className="flex-1 px-6 py-3.5 text-xs font-black text-sand-400 uppercase tracking-widest hover:text-sand-600 transition-colors"
+                className="flex-1 px-6 py-3 text-xs font-semibold text-sand-500 uppercase tracking-widest hover:text-sand-800 transition-colors"
               >
-                Go Back
+                Cancel
               </button>
               <button 
                 type="submit" 
                 disabled={submitting || selectedSlotIndex === null || !reason.trim()}
-                className="flex-[1.5] px-8 py-3.5 bg-nescafe text-white text-xs font-black uppercase tracking-widest rounded-lg shadow-sm shadow-nescafe/30 hover:bg-nescafe-hover hover:-translate-y-0.5 transition-all active:translate-y-0 disabled:opacity-50 disabled:grayscale disabled:hover:translate-y-0"
+                className="flex-[1.5] px-8 py-3 bg-sand-900 text-white text-xs font-semibold uppercase tracking-widest rounded-md hover:bg-sand-800 transition-colors disabled:opacity-40"
               >
                 {submitting ? 'Processing...' : 'Confirm Appointment'}
               </button>
@@ -409,7 +395,6 @@ export default function AppointmentsMarketplacePage() {
 
   useEffect(() => {
     if (!navigator.geolocation) {
-      console.warn('Geolocation is not supported by this browser.');
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -419,9 +404,7 @@ export default function AppointmentsMarketplacePage() {
           lng: position.coords.longitude,
         });
       },
-      (error) => {
-        console.warn('Error obtaining patient geolocation:', error.message);
-      },
+      () => {},
       {
         enableHighAccuracy: true,
         timeout: 10000,
@@ -444,30 +427,14 @@ export default function AppointmentsMarketplacePage() {
     if (accountType === 'doctor') {
       return {
         message: 'No published schedule posts match the current filters.',
-        hint: 'Create or publish availability from Availability Manager so patients can book.',
+        hint: 'Create or publish availability from Clinic Hub so patients can book.',
         showDoctorAction: true,
       };
     }
 
-    if (accountType === 'patient') {
-      return {
-        message: 'No doctor posts match your current filters.',
-        hint: 'Try clearing filters or choosing a different date or city.',
-        showDoctorAction: false,
-      };
-    }
-
-    if (accountType === 'admin') {
-      return {
-        message: 'No published schedule posts match the current filters.',
-        hint: 'Admin view is read-only. You can clear filters to inspect more posts.',
-        showDoctorAction: false,
-      };
-    }
-
     return {
-      message: 'No posts found for your filters.',
-      hint: 'Try clearing filters or changing search criteria.',
+      message: 'No doctor schedules match your current filters.',
+      hint: 'Try clearing filters or choosing a different date or city.',
       showDoctorAction: false,
     };
   }, [accountType]);
@@ -508,32 +475,40 @@ export default function AppointmentsMarketplacePage() {
       <FeatureHeader title="Book a Doctor" subtitle="Schedule an appointment with specialists in your area" />
 
       {!canBook && (
-        <p className="text-red-600 m-0 mb-4 bg-red-50 p-3 rounded-lg text-sm border border-red-200">Admin accounts are read-only and cannot create bookings.</p>
+        <p className="text-sand-600 m-0 mb-4 text-sm">Admin accounts are read-only and cannot create bookings.</p>
       )}
 
-      <div className="space-y-4">
-        <SearchBar
-          value={search}
-          onChange={setSearch}
-          placeholder="Search doctor name, specialty, clinic, city..."
-          className="max-w-3xl mb-0"
-        />
+      {/* Unified Search & Filter Bar */}
+      <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center">
+        <div className="flex-1">
+          <SearchBar
+            value={search}
+            onChange={setSearch}
+            placeholder="Search doctor name, specialty, clinic, city..."
+            className="!max-w-none !mb-0"
+          />
+        </div>
         
-        <div className="flex flex-wrap items-center gap-3">
-          <select className="border border-sand-200 rounded-lg px-3 py-2.5 font-inherit bg-surface-card text-sand-900 min-h-[40px] focus:outline-none focus:border-nescafe focus:ring-1 focus:ring-nescafe transition-shadow" value={specialty} onChange={(e) => setSpecialty(e.target.value)}>
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-3">
+          <FilterSelect
+            value={specialty}
+            onChange={(e) => setSpecialty(e.target.value)}
+            aria-label="Filter by specialty"
+          >
             {SPECIALTIES.map((s) => (
               <option key={s} value={s}>{s}</option>
             ))}
-          </select>
+          </FilterSelect>
+
           <input
-            className="border border-sand-200 rounded-lg px-3 py-2.5 font-inherit bg-surface-card text-sand-900 min-h-[40px] focus:outline-none focus:border-nescafe focus:ring-1 focus:ring-nescafe transition-shadow"
+            className="h-11 w-full sm:w-[150px] border border-sand-200/80 rounded-lg px-3.5 text-sm bg-surface-card text-sand-800 placeholder:text-sand-400 focus:outline-none focus:border-sand-400 focus:bg-white transition-colors"
             type="text"
-            placeholder="Filter by city"
+            placeholder="City"
             value={city}
             onChange={(e) => setCity(e.target.value)}
           />
           <input
-            className="border border-sand-200 rounded-lg px-3 py-2.5 font-inherit bg-surface-card text-sand-900 min-h-[40px] focus:outline-none focus:border-nescafe focus:ring-1 focus:ring-nescafe transition-shadow"
+            className="h-11 w-full sm:w-[155px] border border-sand-200/80 rounded-lg px-3.5 text-sm bg-surface-card text-sand-800 focus:outline-none focus:border-sand-400 focus:bg-white transition-colors"
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
@@ -541,21 +516,21 @@ export default function AppointmentsMarketplacePage() {
         </div>
       </div>
 
-      {error && <div className="text-red-600 m-0 mb-4 bg-red-50 p-3 rounded-lg text-sm border border-red-200">{error}</div>}
+      {error && <div className="text-red-600 text-sm">{error}</div>}
       {loading ? (
-        <p className="text-sand-500 italic mt-2">Loading availability posts...</p>
+        <p className="text-sand-500 text-sm">Loading availability...</p>
       ) : posts.length === 0 ? (
-        <div className="mt-3 border border-sand-200 rounded-[10px] bg-surface-card p-4">
+        <div className="border-t border-sand-200 py-10">
           <p className="text-sand-900 font-medium m-0">{emptyState.message}</p>
-          <p className="m-0 mt-2 text-sand-500 text-sm">{emptyState.hint}</p>     
-          <div className="mt-3 flex flex-wrap gap-2.5">
-            <button type="button" className="bg-transparent border border-sand-200 text-sand-700 hover:bg-sand-50 px-3.5 py-2 rounded-lg font-inherit text-[0.95rem] font-medium cursor-pointer transition-colors" onClick={clearFilters}>
+          <p className="m-0 mt-1.5 text-sand-500 text-sm">{emptyState.hint}</p>     
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            <button type="button" className="border border-sand-300 text-sand-700 hover:bg-sand-100/60 px-4 py-2 rounded-md text-xs font-semibold uppercase tracking-wider transition-colors" onClick={clearFilters}>
               Clear Filters
             </button>
             {emptyState.showDoctorAction && (
               <button
                 type="button"
-                className="bg-nescafe border border-transparent text-white hover:bg-nescafe-hover px-3.5 py-2 rounded-lg font-inherit text-[0.95rem] font-medium cursor-pointer transition-colors shadow-sm"
+                className="bg-sand-900 text-white hover:bg-sand-800 px-4 py-2 rounded-md text-xs font-semibold uppercase tracking-wider transition-colors"
                 onClick={() => navigate('/clinic-hours')}
               >
                 Open Clinic Hours
@@ -564,7 +539,7 @@ export default function AppointmentsMarketplacePage() {
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-6 mt-3.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {posts.map((post) => {
             const now = Date.now();
             const slotDurationMs = post.schedule.slotDurationMins * 60_000;
@@ -590,82 +565,87 @@ export default function AppointmentsMarketplacePage() {
             const consultFee = clinicInfo?.consultFee ?? post.doctor.consultFee;
 
             return (
-              <div key={post.schedule.id} className="bg-surface-card rounded-lg border border-sand-200 border-t-4 border-t-nescafe shadow-sm overflow-hidden flex flex-col transition-all duration-150 hover:shadow-md"> 
-                {/* Top Image Area */}
-                <div className="relative h-[190px] bg-sand-50 shrink-0">
-                  {post.doctor.photoUrl ? (
-                    <img src={post.doctor.photoUrl} alt={name} loading="lazy" className="w-full h-full object-cover block" />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-sand-100">
-                      <span className="text-sand-400 text-[11px] tracking-[0.08em] font-semibold">NO PHOTO</span>
+              <div key={post.schedule.id} className="bg-surface-card rounded-lg border border-sand-200/70 p-6 flex flex-col justify-between transition-colors hover:border-sand-300"> 
+                <div>
+                  {/* Iconized Doctor Header (No giant photo box) */}
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="w-11 h-11 rounded-lg bg-organic-terracotta/40 text-sand-800 flex items-center justify-center shrink-0">
+                        <Stethoscope size={20} strokeWidth={1.5} />
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="m-0 font-serif text-2xl font-medium text-sand-900 leading-tight truncate">{name}</h3>
+                        <p className="m-0 mt-0.5 text-xs font-medium uppercase tracking-[0.14em] text-sand-500">{post.doctor.specialty}</p>
+                      </div>
                     </div>
-                  )}
-                  <div className="absolute top-0 right-[14px] bg-nescafe text-white font-bold py-[5px] px-[12px] rounded-b-lg text-[13px]">
-                    {consultFee ? `${consultFee} EGP` : 'Free'}
+                    <div className="text-right shrink-0">
+                      <span className="text-sm font-semibold text-sand-900">
+                        {consultFee ? `${consultFee} EGP` : 'Free'}
+                      </span>
+                      <span className="block text-[10px] uppercase tracking-wider text-sand-400">Consult</span>
+                    </div>
+                  </div>
+
+                  {/* Clean Hairline Details */}
+                  <div className="border-t border-sand-200/70 pt-4 mt-5 space-y-2.5 text-xs text-sand-600">
+                    <div className="flex justify-between gap-4">
+                      <span className="text-sand-400 uppercase tracking-wider font-medium">Schedule</span>
+                      <span className="text-sand-800 font-medium text-right">
+                        {new Date(post.schedule.scheduleDate).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+                        {' · '}
+                        {post.schedule.bookingMode === 'token' ? (
+                          <>Starts {new Date(post.schedule.startAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}</>
+                        ) : (
+                          <>{new Date(post.schedule.startAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })} – {new Date(post.schedule.endAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}</>
+                        )}
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between gap-4">
+                      <span className="text-sand-400 uppercase tracking-wider font-medium">Location</span>
+                      <div className="text-right truncate max-w-[65%]">
+                        <span className="text-sand-700">{location}</span>
+                        {clinicMapLink && (
+                          <a className="ml-2 text-sand-800 underline hover:text-sand-900" href={clinicMapLink} target="_blank" rel="noreferrer">
+                            Map
+                          </a>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex justify-between gap-4">
+                      <span className="text-sand-400 uppercase tracking-wider font-medium">Availability</span>
+                      <span className="text-sand-800 font-medium">
+                        {activeSlotsCount} of {post.schedule.maxPatients} {post.schedule.bookingMode === 'token' ? 'tickets' : 'slots'} open
+                      </span>
+                    </div>
                   </div>
                 </div>
 
-                {/* Bottom Content Area */}
-                <div className="p-4 flex flex-col flex-1">
-                  <div className="grid grid-cols-1 sm:grid-cols-[1fr_max-content_1fr] gap-3">
-                    {/* Left Col */}
-                    <div className="min-w-0">
-                      <h3 className="m-0 text-[18px] font-bold text-sand-900 leading-tight">{name}</h3>
-                      <p className="m-0 mt-1 text-[12px] leading-[1.35] text-sand-500">{post.doctor.specialty}</p>       
-                      <p className="text-xs text-sand-400 mt-2 italic">Ratings available after visit</p>
-                    </div>
-                    <div className="hidden sm:block w-px bg-sand-200"></div>
-                    {/* Right Col */}
-                    <div className="min-w-0">
-                      <h4 className="m-0 text-[10px] font-bold tracking-[0.06em] text-sand-400">DETAILS</h4>
-                      <p className="m-0 mt-1 text-[12px] leading-[1.35] text-sand-700">
-                        {new Date(post.schedule.scheduleDate).toLocaleDateString()}
-                        <br />
-                        {post.schedule.bookingMode === 'token' ? (
-                          <>Starts at {new Date(post.schedule.startAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })} (Walk-in Queue)</>
-                        ) : (
-                          <>{new Date(post.schedule.startAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })} - {new Date(post.schedule.endAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}</>
-                        )}
-                      </p>
-                      <h4 className="m-0 mt-2 text-[10px] font-bold tracking-[0.06em] text-sand-400">LOCATION</h4>
-                      <p className="m-0 mt-1 text-[12px] leading-[1.35] text-sand-700">{location}</p>
-                      {clinicMapLink && (
-                        <a className="inline-block mt-1.5 text-[12px] text-amber-600 underline hover:text-sand-900" href={clinicMapLink} target="_blank" rel="noreferrer">
-                          Open Map
-                        </a>
-                      )}
-                      <h4 className="m-0 mt-2 text-[10px] font-bold tracking-[0.06em] text-sand-400">AVAILABILITY</h4>       
-                      <p className="m-0 mt-1 text-[12px] leading-[1.35] text-sand-700">
-                        {activeSlotsCount}/{post.schedule.maxPatients} {post.schedule.bookingMode === 'token' ? 'tickets' : 'appointments'} open 
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="mt-auto flex flex-col gap-2 pt-4">
+                <div className="pt-5 mt-5 border-t border-sand-200/50 flex flex-col gap-2">
+                  <button
+                    className="w-full h-10 bg-sand-900 text-white rounded-md px-4 text-xs font-semibold uppercase tracking-[0.14em] cursor-pointer hover:bg-sand-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    type="button"
+                    disabled={!canBook || activeSlotsCount <= 0}
+                    onClick={() => {
+                      setSelectedPost(post);
+                      setBookingSuccess(false);
+                    }}
+                  >
+                    {activeSlotsCount <= 0 ? 'Fully Booked' : canBook ? 'Reserve Slot' : 'Read Only'}
+                  </button>
+                  {activeSlotsCount <= 0 && canBook && (
                     <button
-                      className="w-full bg-nescafe text-white rounded-lg px-4 py-2.5 text-[13px] font-bold cursor-pointer hover:bg-nescafe-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
+                      className="w-full h-9 bg-transparent text-sand-700 border border-sand-300 rounded-md px-4 text-xs font-medium cursor-pointer hover:bg-sand-100/60 transition-colors"
                       type="button"
-                      disabled={!canBook || activeSlotsCount <= 0}
-                      onClick={() => {
-                        setSelectedPost(post);
-                        setBookingSuccess(false);
-                      }}
+                      disabled={alertLoading[post.schedule.id] === true}      
+                      onClick={() => void handleAlertSubscription(post.schedule.id)}
                     >
-                      {activeSlotsCount <= 0 ? 'Fully Booked' : canBook ? 'Reserve Slot' : 'Read Only'}
+                      {alertLoading[post.schedule.id] ? 'Saving...' : 'Notify When Available'}
                     </button>
-                    {activeSlotsCount <= 0 && canBook && (
-                      <button
-                        className="w-full bg-surface text-sand-700 border border-sand-300 rounded-lg px-4 py-2 text-[12px] font-medium cursor-pointer hover:bg-sand-50 transition-colors"
-                        type="button"
-                        disabled={alertLoading[post.schedule.id] === true}      
-                        onClick={() => void handleAlertSubscription(post.schedule.id)}
-                      >
-                        {alertLoading[post.schedule.id] ? 'Saving...' : 'Notify Me'}
-                      </button>
-                    )}
-                  </div>
+                  )}
                   {alertMessages[post.schedule.id] && (
-                    <p className="m-0 mt-2.5 text-[12px] text-sand-500 text-center">{alertMessages[post.schedule.id]}</p>
+                    <p className="m-0 mt-1 text-xs text-sand-500 text-center">{alertMessages[post.schedule.id]}</p>
                   )}
                 </div>
               </div>
@@ -677,25 +657,25 @@ export default function AppointmentsMarketplacePage() {
       {/* Slide-out Drawer for Booking */}
       <div 
         className={cn(
-          "fixed inset-0 bg-sand-900/40 backdrop-blur-sm z-[150] transition-opacity duration-300",
+          "fixed inset-0 bg-sand-900/30 backdrop-blur-sm z-[150] transition-opacity duration-300",
           selectedPost ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         )}
         onClick={() => setSelectedPost(null)}
       />
       <div
         className={cn(
-          "fixed inset-y-0 right-0 w-full sm:max-w-[560px] bg-surface border-l border-sand-200 z-[160] flex flex-col shadow-2xl transition-transform duration-300 ease-in-out transform overflow-hidden",
+          "fixed inset-y-0 right-0 w-full sm:max-w-[520px] bg-surface-card border-l border-sand-200 z-[160] flex flex-col shadow-xl transition-transform duration-300 ease-in-out transform overflow-hidden",
           selectedPost ? "translate-x-0" : "translate-x-full"
         )}
       >
         {selectedPost && (
           <div className="flex flex-col h-full overflow-hidden">
-            <div className="flex items-center justify-between p-4 border-b border-sand-200 bg-surface-card shrink-0">
-              <h2 className="font-serif text-xl font-medium text-sand-900">Reserve Slot</h2>
+            <div className="flex items-center justify-between px-8 py-5 border-b border-sand-200/70 bg-surface-card shrink-0">
+              <h2 className="font-serif text-xl font-medium text-sand-900">Reserve Appointment</h2>
               <button 
                 type="button" 
                 onClick={() => setSelectedPost(null)}
-                className="w-10 h-10 rounded-full hover:bg-sand-100 flex items-center justify-center text-sand-600 transition-colors"
+                className="w-9 h-9 rounded-md hover:bg-sand-100 flex items-center justify-center text-sand-500 transition-colors"
                 aria-label="Close drawer"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" /></svg>
@@ -704,14 +684,10 @@ export default function AppointmentsMarketplacePage() {
             
             <div className="flex-1 overflow-y-auto">
               {bookingSuccess ? (
-                <div className="p-8">
-                  <div className="p-6 rounded-lg border border-green-200 bg-green-50 text-center space-y-4">
-                    <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
-                    </div>
-                    <h3 className="text-lg font-serif font-medium text-green-900">Booking Confirmed</h3>
-                    <p className="text-sm text-green-800">Your reservation has been confirmed. You can review it in your appointments list.</p>
-                  </div>
+                <div className="p-8 space-y-3">
+                  <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-olive-700">Confirmed</p>
+                  <h3 className="text-2xl font-serif font-medium text-sand-900">Your appointment is reserved.</h3>
+                  <p className="text-sm text-sand-600 leading-relaxed">You can track your live clinic turn and manage your booking in My Appointments.</p>
                 </div>
               ) : (
                 <ReserveModal

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useReservations } from '../../hooks/useReservations';
 import { useUiNotifications } from '../../contexts/UiNotificationsProvider';
 import { cn } from '../../lib/utils';
@@ -7,12 +8,12 @@ import { LiveQueueTracker } from '../../components/LiveQueueTracker';
 import { Calendar, MapPin, DollarSign, Clock, FileText, XCircle, Stethoscope, Ticket } from 'lucide-react';
 
 const STATUS_CLASSES: Record<string, string> = {
-  scheduled: 'bg-sky-50 text-sky-700 border-sky-200',
-  confirmed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  in_progress: 'bg-amber-50 text-amber-700 border-amber-200',
-  completed: 'bg-sand-100 text-sand-700 border-sand-200',
-  cancelled: 'bg-red-50 text-red-700 border-red-200',
-  no_show: 'bg-sand-100 text-sand-600 border-sand-200',
+  scheduled: 'bg-organic-terracotta/45 text-sand-800',
+  confirmed: 'bg-organic-terracotta/65 text-sand-900',
+  in_progress: 'bg-organic-terracotta/80 text-sand-900',
+  completed: 'bg-sand-200/70 text-sand-700',
+  cancelled: 'bg-sand-200/60 text-sand-500',
+  no_show: 'bg-sand-200/60 text-sand-500',
 };
 
 function buildMapsSearchLink(address: string | null | undefined): string | null {
@@ -66,12 +67,11 @@ export default function ReservationsPage() {
   const renderReservationCard = (res: typeof reservations[number]) => {
     const doctorName = res.doctor
       ? `Dr. ${res.doctor.firstName} ${res.doctor.lastName}`
-      : 'Unknown Doctor';
+      : 'Scheduled Specialist';
     const specialty = res.doctor?.specialty ?? 'Specialist';
     const clinic = res.doctor?.clinicName ?? res.doctor?.city ?? 'Clinic';
     const clinicAddress = res.doctor?.address ?? null;
     const mapLink = buildMapsSearchLink(clinicAddress ?? clinic);
-    const photoUrl = res.doctor?.photoUrl;
     
     const isActiveQueue = !['cancelled', 'no_show', 'completed'].includes(res.status);
 
@@ -79,23 +79,19 @@ export default function ReservationsPage() {
       <div 
         key={res.id} 
         className={cn(
-          "bg-surface-card border border-sand-200 rounded-lg p-6 shadow-sm transition-colors",
-          res.status === 'cancelled' && "opacity-75 bg-sand-50/50"
+          "bg-surface-card border border-sand-200/80 rounded-lg p-6 transition-colors",
+          res.status === 'cancelled' && "opacity-70"
         )}
       >
         <div className="flex flex-col sm:flex-row sm:items-start gap-5">
-          {/* Doctor Avatar Profile */}
+          {/* Iconized Doctor Avatar */}
           <div className="flex-shrink-0 flex items-center gap-4 sm:flex-col sm:items-center">
-            {photoUrl ? (
-              <img src={photoUrl} alt={doctorName} className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg object-cover border border-sand-200" />
-            ) : (
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg bg-sand-100 border border-sand-200 flex items-center justify-center text-sand-400">
-                <Stethoscope size={28} strokeWidth={1.5} />
-              </div>
-            )}
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-organic-terracotta/40 flex items-center justify-center text-sand-800">
+              <Stethoscope size={22} strokeWidth={1.5} />
+            </div>
             <div className="sm:hidden flex flex-col">
-              <h3 className="text-base font-bold text-sand-900">{doctorName}</h3>
-              <p className="text-sm text-sand-500 font-medium">{specialty}</p>
+              <h3 className="text-base font-medium text-sand-900">{doctorName}</h3>
+              <p className="text-xs text-sand-500">{specialty}</p>
             </div>
           </div>
 
@@ -103,36 +99,36 @@ export default function ReservationsPage() {
             {/* Header info (Desktop) */}
             <div className="hidden sm:flex justify-between items-start">
               <div>
-                <h3 className="text-lg font-bold text-sand-900">{doctorName}</h3>
-                <p className="text-sm text-sand-500 font-medium">{specialty}</p>
+                <h3 className="font-serif text-xl font-normal text-sand-900">{doctorName}</h3>
+                <p className="text-xs text-sand-500 mt-0.5">{specialty}</p>
               </div>
-              <span className={cn('inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-bold border capitalize tracking-wide', STATUS_CLASSES[res.status] || 'bg-sand-100 text-sand-600 border-sand-200')}>
+              <span className={cn('inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium capitalize', STATUS_CLASSES[res.status] || 'bg-sand-200/70 text-sand-700')}>
                 {res.status.replace(/_/g, ' ')}
               </span>
             </div>
 
             {/* Mobile Status Badge */}
             <div className="sm:hidden">
-              <span className={cn('inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-bold border capitalize tracking-wide', STATUS_CLASSES[res.status] || 'bg-sand-100 text-sand-600 border-sand-200')}>
+              <span className={cn('inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium capitalize', STATUS_CLASSES[res.status] || 'bg-sand-200/70 text-sand-700')}>
                 {res.status.replace(/_/g, ' ')}
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-3 gap-x-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2.5 gap-x-4 pt-1">
               <div className="flex items-center gap-2.5 text-sm text-sand-700">
-                <div className="w-6 flex justify-center text-olive-500"><MapPin size={16} /></div>
-                <span className="font-medium text-sand-900">{clinic}</span>
+                <div className="w-5 flex justify-center text-sand-400"><MapPin size={15} /></div>
+                <span className="text-sand-800">{clinic}</span>
               </div>
               
               {res.doctorSchedule?.bookingMode === 'token' ? (
                 <div className="flex items-center gap-2.5 text-sm text-sand-700">
-                  <div className="w-6 flex justify-center text-aethea-500"><Ticket size={16} /></div>
-                  <span className="font-medium text-sand-900">Queue Token #{res.slotIndex + 1}</span>
+                  <div className="w-5 flex justify-center text-sand-400"><Ticket size={15} /></div>
+                  <span className="text-sand-800">Queue Token #{res.slotIndex + 1}</span>
                 </div>
               ) : (
                 <div className="flex items-center gap-2.5 text-sm text-sand-700">
-                  <div className="w-6 flex justify-center text-aethea-500"><Calendar size={16} /></div>
-                  <span className="font-medium text-sand-900">
+                  <div className="w-5 flex justify-center text-sand-400"><Calendar size={15} /></div>
+                  <span className="text-sand-800">
                     {new Date(res.startAt).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
                   </span>
                 </div>
@@ -140,42 +136,42 @@ export default function ReservationsPage() {
 
               {res.doctor?.consultFee && (
                 <div className="flex items-center gap-2.5 text-sm text-sand-700">
-                  <div className="w-6 flex justify-center text-nescafe"><DollarSign size={16} /></div>
-                  <span className="font-medium text-sand-900">{res.doctor.consultFee} EGP</span>
+                  <div className="w-5 flex justify-center text-sand-400"><DollarSign size={15} /></div>
+                  <span className="text-sand-800">{res.doctor.consultFee} EGP</span>
                 </div>
               )}
 
               {res.doctorSchedule?.bookingMode !== 'token' && (
                 <div className="flex items-center gap-2.5 text-sm text-sand-700">
-                  <div className="w-6 flex justify-center text-nescafe"><Clock size={16} /></div>
-                  <span className="font-medium text-sand-900">
+                  <div className="w-5 flex justify-center text-sand-400"><Clock size={15} /></div>
+                  <span className="text-sand-800">
                     {new Date(res.startAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
                   </span>
                 </div>
               )}
 
               {res.reason && (
-                <div className="flex items-start gap-2.5 text-sm text-sand-700 sm:col-span-2 mt-1">
-                  <div className="w-6 flex justify-center text-sand-400 mt-0.5"><FileText size={16} /></div>
-                  <span className="italic text-sand-600 line-clamp-2">{res.reason}</span>
+                <div className="flex items-start gap-2.5 text-sm text-sand-600 sm:col-span-2 mt-1">
+                  <div className="w-5 flex justify-center text-sand-400 mt-0.5"><FileText size={15} /></div>
+                  <span className="line-clamp-2">{res.reason}</span>
                 </div>
               )}
             </div>
 
-            <div className="flex flex-wrap gap-3 pt-3 mt-2 border-t border-sand-100">
+            <div className="flex flex-wrap gap-3 pt-4 mt-2 border-t border-sand-200/70">
               {canCancel(res.status, res.cancelDeadlineAt) && (
                 <button
-                  className="inline-flex items-center gap-1.5 rounded-md border border-red-200 bg-red-50 px-4 py-2 text-sm font-bold text-red-700 transition-colors hover:bg-red-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-sand-200/60 px-3.5 py-2 text-xs font-medium text-sand-700 transition-colors hover:bg-sand-300/60 hover:text-sand-900 disabled:opacity-50 disabled:cursor-not-allowed"
                   disabled={cancelling === res.id}
                   onClick={() => handleCancel(res.id, res.cancelDeadlineAt)}
                 >
-                  <XCircle size={16} />
+                  <XCircle size={14} />
                   {cancelling === res.id ? 'Cancelling...' : 'Cancel Appointment'}
                 </button>
               )}
               {mapLink && (
-                <a className="inline-flex items-center gap-1.5 rounded-md border border-sand-200 bg-white px-4 py-2 text-sm font-bold text-sand-700 transition-colors hover:bg-sand-50 hover:text-sand-900" href={mapLink} target="_blank" rel="noreferrer">
-                  <MapPin size={16} />
+                <a className="inline-flex items-center gap-1.5 rounded-md bg-organic-terracotta/35 px-3.5 py-2 text-xs font-medium text-sand-800 transition-colors hover:bg-organic-terracotta/60 hover:text-sand-900" href={mapLink} target="_blank" rel="noreferrer">
+                  <MapPin size={14} />
                   Get Directions
                 </a>
               )}
@@ -195,7 +191,7 @@ export default function ReservationsPage() {
     <div className="max-w-5xl mx-auto p-4 sm:p-10 space-y-10">
       <FeatureHeader title="My Appointments" subtitle="Manage your upcoming and past medical reservations" />
 
-      <div className="relative z-10 flex flex-wrap justify-start gap-3" role="tablist" aria-label="Appointment Filters">
+      <div className="flex items-center gap-6 border-b border-sand-200" role="tablist" aria-label="Appointment Filters">
         {(['upcoming', 'past', 'cancelled'] as const).map((tab) => (
           <button
             key={tab}
@@ -203,51 +199,53 @@ export default function ReservationsPage() {
             role="tab"
             aria-selected={activeTab === tab}
             className={cn(
-              'rounded-md px-5 py-2 text-[0.85rem] font-bold transition-all capitalize',
+              'pb-3 text-sm font-medium transition-colors capitalize border-b-2 -mb-px',
               activeTab === tab 
-                ? 'bg-olive-600 text-white shadow-sm' 
-                : 'bg-sand-200/50 text-sand-800 hover:bg-sand-300/60'
+                ? 'border-sand-900 text-sand-900' 
+                : 'border-transparent text-sand-500 hover:text-sand-800'
             )}
             onClick={() => setActiveTab(tab)}
           >
             {tab}
-            <span className={cn("ml-2 inline-flex items-center justify-center px-2 py-0.5 rounded text-xs", activeTab === tab ? "bg-white/20 text-white" : "bg-white/50 text-sand-600")}>
-              {activeTab === tab ? displayedReservations.length : '...'}
-            </span>
+            {activeTab === tab && (
+              <span className="ml-2 text-xs text-sand-500">
+                ({displayedReservations.length})
+              </span>
+            )}
           </button>
         ))}
       </div>
 
       {(error || cancelError) && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700 shadow-sm flex items-center gap-2">
-          <XCircle size={20} />
-          <span className="font-medium">{error ?? cancelError}</span>
+        <div className="rounded-lg bg-sand-200/60 px-4 py-3 text-sand-800 text-sm flex items-center gap-2">
+          <XCircle size={18} />
+          <span>{error ?? cancelError}</span>
         </div>
       )}
 
       {loading ? (
         <div className="flex justify-center items-center py-12">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-sand-200 border-t-olive-600" />
+          <div className="h-7 w-7 animate-spin rounded-full border-2 border-sand-200 border-t-sand-800" />
         </div>
       ) : displayedReservations.length === 0 ? (
-        <div className="bg-surface-card border border-sand-200 rounded-lg p-12 text-center shadow-sm">
-          <div className="w-14 h-14 bg-sand-100 text-sand-400 rounded-lg flex items-center justify-center mx-auto mb-4">
-            <Calendar size={28} />
+        <div className="py-12 border-b border-sand-200/80 text-center">
+          <div className="w-12 h-12 bg-organic-terracotta/35 text-sand-700 rounded-lg flex items-center justify-center mx-auto mb-4">
+            <Calendar size={22} />
           </div>
-          <h3 className="text-xl font-bold text-sand-900 mb-2">No {activeTab} appointments</h3>
-          <p className="text-sand-600 mb-6 max-w-md mx-auto">
+          <h3 className="font-serif text-2xl font-normal text-sand-900 mb-2">No {activeTab} appointments</h3>
+          <p className="text-sm text-sand-600 mb-6 max-w-md mx-auto">
             {activeTab === 'upcoming' 
-               ? "You haven't booked any upcoming medical reservations. Head over to the marketplace to find the right specialist."
+               ? "You haven't scheduled any upcoming medical visits yet."
                : `You don't have any ${activeTab} medical reservations.`}
           </p>
           {activeTab === 'upcoming' && (
-            <a href="/doctors" className="inline-flex items-center justify-center rounded-md bg-olive-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition-all hover:bg-olive-700">
-              Find a Doctor
-            </a>
+            <Link to="/book-doctor" className="inline-flex items-center justify-center rounded-md bg-organic-terracotta/50 px-5 py-2.5 text-xs font-medium text-sand-900 transition-colors hover:bg-organic-terracotta/75">
+              Browse Specialists
+            </Link>
           )}
         </div>
       ) : (
-        <div className="grid gap-6">
+        <div className="grid gap-5">
           {displayedReservations.map(renderReservationCard)}
         </div>
       )}
