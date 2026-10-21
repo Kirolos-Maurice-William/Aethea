@@ -133,7 +133,7 @@ export default function DoctorSharedRecords() {
                       <span>{resDate} &bull; {startStr}</span>
                     </div>
 
-                    <p className="text-xs text-sand-600 line-clamp-1 italic bg-sand-50/50 p-2 rounded">
+                    <p className="text-xs text-sand-600 line-clamp-1 italic pt-0.5">
                       "{res.reason ?? 'General consult.'}"
                     </p>
                   </CardContent>

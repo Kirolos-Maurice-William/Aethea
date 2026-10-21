@@ -309,7 +309,7 @@ export default function DoctorQueue() {
                     {/* Progress Flow Description */}
                     <div>
                       <h4 className="text-xs font-bold text-sand-500 uppercase tracking-widest mb-1.5">Stated Consultation Reason</h4>
-                      <p className="text-sm text-sand-700 italic bg-sand-50/50 p-3 rounded-lg border border-sand-200 leading-relaxed">
+                      <p className="text-sm text-sand-800 italic leading-relaxed">
                         "{selectedSlot.reason ?? 'No detailed booking reason provided.'}"
                       </p>
                     </div>
@@ -380,23 +380,23 @@ export default function DoctorQueue() {
                       )}
 
                       {selectedSlot.status === 'completed' && (
-                        <div className="p-4 rounded-lg bg-sand-50 border border-sand-200">
-                          <p className="text-xs text-sand-600 font-semibold flex items-center gap-1.5">
-                            <svg className="h-4 w-4 text-sand-900 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <div className="space-y-1">
+                          <p className="text-xs text-sand-900 font-semibold flex items-center gap-1.5">
+                            <svg className="h-4 w-4 text-olive-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                             This consultation session has closed.
                           </p>
-                          <p className="text-xs text-sand-500 mt-1 leading-relaxed">
+                          <p className="text-xs text-sand-500 leading-relaxed">
                             The patient has been checked out. A secure anonymized review link has been scheduled and will be sent automatically.
                           </p>
                         </div>
                       )}
 
                       {(selectedSlot.status === 'cancelled' || selectedSlot.status === 'no_show') && (
-                        <div className="p-4 rounded-lg bg-red-50/50 border border-red-100 text-xs text-red-800">
+                        <p className="text-xs text-red-700">
                           This session has concluded with state: <strong>{selectedSlot.status}</strong>.
-                        </div>
+                        </p>
                       )}
                     </div>
                   </CardContent>

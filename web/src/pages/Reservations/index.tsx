@@ -7,9 +7,9 @@ import { LiveQueueTracker } from '../../components/LiveQueueTracker';
 import { Calendar, MapPin, DollarSign, Clock, FileText, XCircle, Stethoscope, Ticket } from 'lucide-react';
 
 const STATUS_CLASSES: Record<string, string> = {
-  scheduled: 'bg-sky-50 text-sky-700 border-sky-200 shadow-[0_0_10px_rgba(224,242,254,0.5)]',
-  confirmed: 'bg-emerald-50 text-emerald-700 border-emerald-200 shadow-[0_0_10px_rgba(209,250,229,0.5)]',
-  in_progress: 'bg-amber-50 text-amber-700 border-amber-200 shadow-[0_0_10px_rgba(254,243,199,0.5)]',
+  scheduled: 'bg-sky-50 text-sky-700 border-sky-200',
+  confirmed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  in_progress: 'bg-amber-50 text-amber-700 border-amber-200',
   completed: 'bg-sand-100 text-sand-700 border-sand-200',
   cancelled: 'bg-red-50 text-red-700 border-red-200',
   no_show: 'bg-sand-100 text-sand-600 border-sand-200',
@@ -73,32 +73,23 @@ export default function ReservationsPage() {
     const mapLink = buildMapsSearchLink(clinicAddress ?? clinic);
     const photoUrl = res.doctor?.photoUrl;
     
-    const isToday = new Date(res.startAt).toDateString() === new Date().toDateString();
     const isActiveQueue = !['cancelled', 'no_show', 'completed'].includes(res.status);
 
     return (
       <div 
         key={res.id} 
         className={cn(
-          "group relative overflow-hidden bg-white/70 backdrop-blur-md border rounded-2xl p-6 transition-all duration-300",
-          isToday && isActiveQueue 
-            ? "border-olive-400 shadow-[0_8px_30px_rgb(0,0,0,0.08)] hover:shadow-[0_8px_30px_rgb(118,138,99,0.2)]" 
-            : "border-sand-200 shadow-sm hover:shadow-md hover:-translate-y-0.5",
+          "bg-surface-card border border-sand-200 rounded-lg p-6 shadow-sm transition-colors",
           res.status === 'cancelled' && "opacity-75 bg-sand-50/50"
         )}
       >
-        {/* Decorative Top Gradient for Active Cards */}
-        {isActiveQueue && (
-          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-aethea-300 via-olive-400 to-nescafe opacity-80" />
-        )}
-
         <div className="flex flex-col sm:flex-row sm:items-start gap-5">
           {/* Doctor Avatar Profile */}
           <div className="flex-shrink-0 flex items-center gap-4 sm:flex-col sm:items-center">
             {photoUrl ? (
-              <img src={photoUrl} alt={doctorName} className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-surface-card shadow-sm" />
+              <img src={photoUrl} alt={doctorName} className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg object-cover border border-sand-200" />
             ) : (
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-sand-100 border-2 border-white shadow-sm flex items-center justify-center text-sand-400">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg bg-sand-100 border border-sand-200 flex items-center justify-center text-sand-400">
                 <Stethoscope size={28} strokeWidth={1.5} />
               </div>
             )}
@@ -115,14 +106,14 @@ export default function ReservationsPage() {
                 <h3 className="text-lg font-bold text-sand-900">{doctorName}</h3>
                 <p className="text-sm text-sand-500 font-medium">{specialty}</p>
               </div>
-              <span className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold border capitalize tracking-wide', STATUS_CLASSES[res.status] || 'bg-sand-100 text-sand-600 border-sand-200')}>
+              <span className={cn('inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-bold border capitalize tracking-wide', STATUS_CLASSES[res.status] || 'bg-sand-100 text-sand-600 border-sand-200')}>
                 {res.status.replace(/_/g, ' ')}
               </span>
             </div>
 
             {/* Mobile Status Badge */}
             <div className="sm:hidden">
-              <span className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold border capitalize tracking-wide', STATUS_CLASSES[res.status] || 'bg-sand-100 text-sand-600 border-sand-200')}>
+              <span className={cn('inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-bold border capitalize tracking-wide', STATUS_CLASSES[res.status] || 'bg-sand-100 text-sand-600 border-sand-200')}>
                 {res.status.replace(/_/g, ' ')}
               </span>
             </div>
@@ -174,7 +165,7 @@ export default function ReservationsPage() {
             <div className="flex flex-wrap gap-3 pt-3 mt-2 border-t border-sand-100">
               {canCancel(res.status, res.cancelDeadlineAt) && (
                 <button
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-bold text-red-700 transition-colors hover:bg-red-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-red-200 bg-red-50 px-4 py-2 text-sm font-bold text-red-700 transition-colors hover:bg-red-100 disabled:opacity-50 disabled:cursor-not-allowed"
                   disabled={cancelling === res.id}
                   onClick={() => handleCancel(res.id, res.cancelDeadlineAt)}
                 >
@@ -183,7 +174,7 @@ export default function ReservationsPage() {
                 </button>
               )}
               {mapLink && (
-                <a className="inline-flex items-center gap-1.5 rounded-lg border border-sand-200 bg-white px-4 py-2 text-sm font-bold text-sand-700 transition-colors hover:bg-sand-50 hover:text-sand-900 shadow-sm" href={mapLink} target="_blank" rel="noreferrer">
+                <a className="inline-flex items-center gap-1.5 rounded-md border border-sand-200 bg-white px-4 py-2 text-sm font-bold text-sand-700 transition-colors hover:bg-sand-50 hover:text-sand-900" href={mapLink} target="_blank" rel="noreferrer">
                   <MapPin size={16} />
                   Get Directions
                 </a>
@@ -192,11 +183,9 @@ export default function ReservationsPage() {
           </div>
         </div>
 
-        {/* Live Queue Tracker - Immediate Visibility for active reservations */}
+        {/* Live Queue Tracker - Flat integrated section */}
         {isActiveQueue && (
-          <div className="mt-5 w-full">
-            <LiveQueueTracker scheduleId={res.doctorScheduleId} />
-          </div>
+          <LiveQueueTracker scheduleId={res.doctorScheduleId} />
         )}
       </div>
     );
@@ -206,7 +195,6 @@ export default function ReservationsPage() {
     <div className="max-w-5xl mx-auto p-4 sm:p-10 space-y-10">
       <FeatureHeader title="My Appointments" subtitle="Manage your upcoming and past medical reservations" />
 
-      {/* Medicine-Guide Styled Tabs (Always Visible) */}
       <div className="relative z-10 flex flex-wrap justify-start gap-3" role="tablist" aria-label="Appointment Filters">
         {(['upcoming', 'past', 'cancelled'] as const).map((tab) => (
           <button
@@ -215,15 +203,15 @@ export default function ReservationsPage() {
             role="tab"
             aria-selected={activeTab === tab}
             className={cn(
-              'rounded-full px-5 py-2 text-[0.85rem] font-bold transition-all shadow-sm backdrop-blur-sm capitalize',
+              'rounded-md px-5 py-2 text-[0.85rem] font-bold transition-all capitalize',
               activeTab === tab 
-                ? 'bg-olive-600 text-white shadow-md' 
-                : 'bg-sand-200/50 text-sand-800 hover:bg-sand-300/60 border border-transparent hover:border-white/30'
+                ? 'bg-olive-600 text-white shadow-sm' 
+                : 'bg-sand-200/50 text-sand-800 hover:bg-sand-300/60'
             )}
             onClick={() => setActiveTab(tab)}
           >
             {tab}
-            <span className={cn("ml-2 inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs", activeTab === tab ? "bg-white/20 text-white" : "bg-white/50 text-sand-600")}>
+            <span className={cn("ml-2 inline-flex items-center justify-center px-2 py-0.5 rounded text-xs", activeTab === tab ? "bg-white/20 text-white" : "bg-white/50 text-sand-600")}>
               {activeTab === tab ? displayedReservations.length : '...'}
             </span>
           </button>
@@ -242,9 +230,9 @@ export default function ReservationsPage() {
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-sand-200 border-t-olive-600" />
         </div>
       ) : displayedReservations.length === 0 ? (
-        <div className="bg-white/60 backdrop-blur-sm border border-sand-200 rounded-2xl p-12 text-center shadow-sm">
-          <div className="w-16 h-16 bg-sand-100 text-sand-400 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Calendar size={32} />
+        <div className="bg-surface-card border border-sand-200 rounded-lg p-12 text-center shadow-sm">
+          <div className="w-14 h-14 bg-sand-100 text-sand-400 rounded-lg flex items-center justify-center mx-auto mb-4">
+            <Calendar size={28} />
           </div>
           <h3 className="text-xl font-bold text-sand-900 mb-2">No {activeTab} appointments</h3>
           <p className="text-sand-600 mb-6 max-w-md mx-auto">
@@ -253,7 +241,7 @@ export default function ReservationsPage() {
                : `You don't have any ${activeTab} medical reservations.`}
           </p>
           {activeTab === 'upcoming' && (
-            <a href="/doctors" className="inline-flex items-center justify-center rounded-full bg-olive-600 px-6 py-3 text-sm font-bold text-white shadow-md transition-all hover:bg-olive-700 hover:shadow-lg">
+            <a href="/doctors" className="inline-flex items-center justify-center rounded-md bg-olive-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition-all hover:bg-olive-700">
               Find a Doctor
             </a>
           )}

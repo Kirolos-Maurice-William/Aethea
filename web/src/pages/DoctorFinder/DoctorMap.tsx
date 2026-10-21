@@ -174,7 +174,7 @@ export const DoctorMap: React.FC<DoctorMapProps> = ({
         <div className="w-full lg:w-3/5 flex flex-col gap-4">
 
         {/* Map Container */}
-        <div className="relative w-full h-[600px] lg:h-[700px] bg-sand-50 overflow-hidden rounded-2xl shadow-sm border border-sand-200">
+        <div className="relative w-full h-[600px] lg:h-[700px] bg-sand-50 overflow-hidden rounded-lg shadow-sm border border-sand-200">
           {!loading ? (
             mapError || !googleMapsApiKey ? (
               // FALLBACK: OpenStreetMap
@@ -266,17 +266,17 @@ export const DoctorMap: React.FC<DoctorMapProps> = ({
       </div>
 
       {/* ── Right Column: Segmented Tabs & Lists ─────────── */}
-      <div className="w-full lg:w-2/5 flex flex-col h-[600px] lg:h-[700px] bg-surface rounded-2xl p-4 shadow-sm border border-sand-200">
-        {/* iOS Style Segmented Tabs */}
+      <div className="w-full lg:w-2/5 flex flex-col h-[600px] lg:h-[700px] bg-surface-card rounded-lg p-4 shadow-sm border border-sand-200">
+        {/* Segmented Tabs */}
         <Tabs className="mb-4">
-          <TabsList className="bg-sand-100 p-1 rounded-full flex w-full">
+          <TabsList className="bg-sand-100 p-1 rounded-md flex w-full">
             {(['doctors', 'hospitals', 'pharmacies'] as const).map((tab) => (
               <TabsTrigger
                 key={tab}
                 active={activeTab === tab}
                 onClick={() => setActiveTab(tab)}
                 className={cn(
-                  "flex-1 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200", 
+                  "flex-1 px-4 py-2 rounded text-sm font-medium transition-all duration-200", 
                   activeTab === tab 
                     ? "bg-white text-sand-900 shadow-sm" 
                     : "text-sand-600 hover:text-sand-900 hover:bg-sand-200/50"
@@ -288,18 +288,18 @@ export const DoctorMap: React.FC<DoctorMapProps> = ({
           </TabsList>
         </Tabs>
 
-        {/* Spacious List Content */}
-        <div className="flex-1 overflow-y-auto pr-3 custom-scrollbar flex flex-col min-h-0">
+        {/* Flat List Content (No nested bordered boxes) */}
+        <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar flex flex-col min-h-0">
           {loading ? (
             <div className="flex-1 flex items-center justify-center">
               <p className="text-sm text-sand-500">Loading nearby places...</p>
             </div>
           ) : activePlaces.length === 0 ? (
-            <div className="text-center py-12 px-4 rounded-xl border border-sand-200 border-dashed bg-sand-50/50 my-auto">
+            <div className="text-center py-12 px-4 my-auto">
               <p className="text-sm text-sand-600">No {activeTab} found in this area.</p>
             </div>
           ) : (
-            <List className="rounded-xl flex flex-col gap-2 bg-transparent border-0 p-0 shadow-none">
+            <List className="flex flex-col divide-y divide-sand-200 bg-transparent border-0 p-0 shadow-none">
               {activePlaces.map((place) => {
                 const isSelected = selectedPlaceId === place.id;
                 
@@ -310,30 +310,21 @@ export const DoctorMap: React.FC<DoctorMapProps> = ({
                     selected={isSelected}
                     onClick={() => setSelectedPlaceId(place.id)}
                     className={cn(
-                      "flex flex-col gap-2 p-4 rounded-xl transition-all duration-200 border",
+                      "flex flex-col gap-1.5 py-4 px-3 transition-colors rounded-none border-0",
                       isSelected 
-                        ? "bg-sand-100 border-sand-300 shadow-sm" 
-                        : "bg-white border-sand-100 hover:border-sand-200 hover:bg-sand-50"
+                        ? "bg-sand-100/80" 
+                        : "bg-transparent hover:bg-sand-50/70"
                     )}
                   >
                     <div className="flex justify-between items-start gap-4">
                       <div className="flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="text-lg" aria-hidden="true">
-                            {activeTab === 'doctors' ? '👨‍⚕️' : activeTab === 'hospitals' ? '🏥' : '💊'}
-                          </span>
-                          <h4 className={cn("font-semibold text-base leading-tight", isSelected ? "text-sand-900" : "text-sand-800")}>
-                            {place.name}
-                          </h4>
-                        </div>
-                        {/* No more line-clamp, comfortable padding */}
-                        <p className="text-sm text-sand-500 mt-2 leading-relaxed">{place.address}</p>
+                        <h4 className={cn("font-semibold text-base leading-tight", isSelected ? "text-sand-900" : "text-sand-800")}>
+                          {place.name}
+                        </h4>
+                        <p className="text-sm text-sand-500 mt-1 leading-relaxed">{place.address}</p>
                       </div>
-                      <div className="text-right whitespace-nowrap shrink-0 mt-1">
-                        <span className={cn(
-                          "text-xs font-bold px-2.5 py-1 rounded-full",
-                          isSelected ? "bg-white text-sand-800 shadow-sm" : "bg-sand-100 text-sand-700"
-                        )}>
+                      <div className="text-right whitespace-nowrap shrink-0">
+                        <span className="text-xs font-bold text-sand-600">
                           {place.distanceKm.toFixed(1)} km
                         </span>
                       </div>

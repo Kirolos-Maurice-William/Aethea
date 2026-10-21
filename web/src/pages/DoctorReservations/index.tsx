@@ -557,12 +557,12 @@ export default function DoctorReservationsPage() {
             {clinicsList.length === 0 ? (
               <p className="text-xs text-sand-500 italic mb-4">No saved clinics configured.</p>
             ) : (
-              <div className="space-y-3 mb-4 max-h-[220px] overflow-y-auto pr-1">
+              <div className="divide-y divide-sand-200/70 mb-4 max-h-[220px] overflow-y-auto pr-1">
                 {clinicsList.map((c, i) => (
-                  <div key={c.id} className="p-3 bg-surface rounded border border-sand-200 text-xs">
+                  <div key={c.id} className="py-2.5 first:pt-0 last:pb-0 text-xs">
                     <div className="font-bold text-sand-900 flex justify-between gap-2">
                       <span className="truncate">{c.clinicName}</span>
-                      {i === 0 && <span className="bg-sand-50 text-sand-900 text-[10px] px-1.5 py-0.5 rounded-lg shrink-0">Primary</span>}
+                      {i === 0 && <span className="text-olive-700 text-[10px] font-bold uppercase tracking-wider shrink-0">Primary</span>}
                     </div>
                     <div className="text-sand-500 mt-0.5">{c.city} · {c.consultFee} EGP</div>
                     <div className="text-sand-400 mt-0.5 truncate">{c.address}</div>

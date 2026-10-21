@@ -8,22 +8,17 @@ import { FeatureHeader } from '../../components/FeatureHeader';
 import { Button } from '../../components/ui/Button';
 import { getLabDefinition } from '../../lib/labDictionary';
 
-/**
- * Aethea - Lab Results Page (Web)
- * Enterprise-level analysis dashboard - Progressive Disclosure Layout
- */
-
 const STATUS_BADGE_CLASSES: Record<LabStatus, string> = {
-  normal: 'bg-emerald-50/70 text-emerald-700',
-  borderline: 'bg-amber-50/70 text-amber-700',
-  high: 'bg-amber-50/70 text-amber-700',
-  low: 'bg-blue-50/70 text-blue-700',
+  normal: 'bg-emerald-50 text-emerald-700',
+  borderline: 'bg-amber-50 text-amber-700',
+  high: 'bg-amber-50 text-amber-700',
+  low: 'bg-blue-50 text-blue-700',
 };
 
 const STATUS_DOT_CLASSES: Record<LabStatus, string> = {
   normal: 'bg-emerald-500',
   borderline: 'bg-amber-500',
-  high: 'bg-amber-500', // unified warning color
+  high: 'bg-amber-500',
   low: 'bg-blue-500',
 };
 
@@ -132,7 +127,6 @@ function LabResultsPage() {
     return groups;
   }, [labTests]);
 
-  // Filter tests based on the selected feedback session OR global if no session selected
   const activeTests = useMemo<LabTest[]>(() => {
     if (selectedFeedback) {
       return selectedFeedback.labTests || [];
@@ -163,12 +157,10 @@ function LabResultsPage() {
       ? activeTests
       : activeTests.filter((t: LabTest) => t.category === selectedCategory);
 
-    // If viewing a specific feedback session, preserve extraction order (do not sort by date)
     if (selectedFeedback) {
       return base;
     }
 
-    // Otherwise (Global Hub view), sort by newest first
     return [...base].sort((a: LabTest, b: LabTest) => getSafeTime(b.date) - getSafeTime(a.date));
   }, [activeTests, selectedCategory, selectedFeedback]);
 
@@ -230,9 +222,9 @@ function LabResultsPage() {
         {/* INLINE AI PROGRESS BANNER */}
         {isUploading && (
           <div className="max-w-5xl mx-auto px-10 pt-10 pb-2">
-            <div className="bg-sand-50/80 backdrop-blur-sm border border-sand-200 p-6 rounded-2xl flex items-center justify-between shadow-sm animate-in slide-in-from-top-4 fade-in duration-500">
+            <div className="bg-sand-50/80 border border-sand-200 p-6 rounded-lg flex items-center justify-between shadow-sm">
               <div className="flex items-center gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-amber-600 relative overflow-hidden shadow-sm">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-white text-amber-600 relative overflow-hidden">
                   <div className="absolute inset-0.5 border-[3px] border-sand-200 border-t-nescafe animate-spin rounded-full" />
                   <svg className="w-6 h-6 relative z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg>
                 </div>
@@ -260,7 +252,7 @@ function LabResultsPage() {
             >
               <Button 
                 variant="primary" 
-                className="rounded-full"
+                className="rounded-md"
                 onClick={() => setIsModalOpen(true)}
               >
                 <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
@@ -268,8 +260,8 @@ function LabResultsPage() {
               </Button>
             </FeatureHeader>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-              <div className="col-span-1 bg-surface-card border border-sand-200 rounded-2xl p-6 shadow-sm flex items-center gap-5">
-                <div className="flex h-12 w-12 items-center justify-center text-sand-900 bg-olive-50 rounded-full">
+              <div className="col-span-1 bg-surface-card border border-sand-200 rounded-lg p-6 shadow-sm flex items-center gap-5">
+                <div className="flex h-12 w-12 items-center justify-center text-sand-900 bg-olive-50 rounded-lg">
                   <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" /></svg>
                 </div>
                 <div>
@@ -277,7 +269,7 @@ function LabResultsPage() {
                   <p className="text-sm text-sand-600 font-medium">Total Individual Tests</p>
                 </div>
               </div>
-              <div className="col-span-1 md:col-span-2 bg-surface-card border border-sand-200 rounded-2xl p-6 shadow-sm">
+              <div className="col-span-1 md:col-span-2 bg-surface-card border border-sand-200 rounded-lg p-6 shadow-sm">
                 <h3 className="text-sm font-bold text-sand-900 mb-4 uppercase tracking-wider">Overall Lab Health</h3>
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center gap-4">
@@ -308,7 +300,7 @@ function LabResultsPage() {
             <div>
               <h2 className="text-2xl font-bold text-sand-900 mb-6">Past Reports</h2>
               {feedbacks.length === 0 ? (
-                <div className="text-center p-10 bg-surface-card rounded-2xl border border-sand-100 border-dashed">
+                <div className="text-center p-10 bg-surface-card rounded-lg border border-sand-200 border-dashed">
                   <p className="text-sm font-medium text-sand-500">No reports uploaded yet.</p>
                 </div>
               ) : (
@@ -317,7 +309,7 @@ function LabResultsPage() {
                     <div 
                       key={fb.id}
                       onClick={() => { setSelectedFeedback(fb); setSelectedCategory('all'); }}
-                      className="group bg-surface-card p-6 rounded-2xl cursor-pointer hover:shadow-md transition-all border border-transparent hover:border-sand-200 flex flex-col justify-between min-h-[160px]"
+                      className="group bg-surface-card p-6 rounded-lg cursor-pointer hover:shadow-md transition-all border border-sand-200 flex flex-col justify-between min-h-[160px]"
                     >
                        <div className="flex justify-between items-start mb-4">
                           <div className="flex flex-col gap-1 pr-2">
@@ -332,11 +324,11 @@ function LabResultsPage() {
                             fb.riskLevel === 'high' ? 'bg-amber-500' :
                             fb.riskLevel === 'medium' ? 'bg-amber-400' :
                             'bg-emerald-500'
-                          } shadow-sm`} />
+                          }`} />
                        </div>
                        <div>
                           <p className="text-sm font-medium text-sand-500">{fb.labTests?.length || 0} biomarkers extracted</p>
-                          <div className="mt-4 flex items-center text-xs font-bold text-amber-600 opacity-0 group-hover:opacity-100 transition-opacity translate-y-1 group-hover:translate-y-0">
+                          <div className="mt-4 flex items-center text-xs font-bold text-amber-600 opacity-0 group-hover:opacity-100 transition-opacity">
                             View Details <svg className="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M9 5l7 7-7 7" /></svg>
                           </div>
                        </div>
@@ -350,7 +342,7 @@ function LabResultsPage() {
           // INTEGRATED FULL ANALYSIS VIEW (DETAIL)
           <div className="max-w-5xl mx-auto p-10 space-y-12">
             {/* Header Section */}
-            <div className="flex flex-col md:flex-row justify-between items-start gap-6 border-b border-sand-100 pb-10">
+            <div className="flex flex-col md:flex-row justify-between items-start gap-6 border-b border-sand-200 pb-8">
                <div className="flex-1">
                   <button 
                      onClick={handleBackToHub}
@@ -360,20 +352,20 @@ function LabResultsPage() {
                      Back to All Reports
                   </button>
 
-                  <div className="flex items-center gap-4 mb-4">
-                     <span className="text-xs font-semibold text-sand-700 bg-sand-100 px-3 py-1 rounded-full">
+                  <div className="flex items-center gap-3 mb-4">
+                     <span className="text-xs font-semibold text-sand-700 bg-sand-100 px-3 py-1 rounded">
                         {new Date(selectedFeedback.createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
                      </span>
-                     <div className={`px-4 py-1.5 rounded-full text-xs font-semibold uppercase shadow-sm ${
-                        selectedFeedback.riskLevel === 'high' ? 'bg-amber-50/70 text-amber-700' :
-                        selectedFeedback.riskLevel === 'medium' ? 'bg-amber-50/70 text-amber-600' :
-                        'bg-emerald-50/70 text-emerald-700'
+                     <div className={`px-3 py-1 rounded text-xs font-bold uppercase ${
+                        selectedFeedback.riskLevel === 'high' ? 'bg-amber-50 text-amber-700' :
+                        selectedFeedback.riskLevel === 'medium' ? 'bg-amber-50 text-amber-600' :
+                        'bg-emerald-50 text-emerald-700'
                      }`}>
                         {selectedFeedback.riskLevel} Health Risk
                      </div>
                   </div>
                   
-                  <div className="flex flex-col gap-1 group/title">
+                  <div className="flex flex-col gap-1">
                      <h1 className="text-4xl font-bold text-sand-900 tracking-tight leading-none">
                         Lab Report - {new Date(selectedFeedback.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                      </h1>
@@ -389,14 +381,14 @@ function LabResultsPage() {
                      <button
                        onClick={() => handleDeleteFeedback(selectedFeedback.id)}
                        disabled={isDeleting}
-                       className="p-2 text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-all disabled:opacity-50"
+                       className="p-2 text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 rounded-md transition-all disabled:opacity-50"
                      >
                        Yes, Delete
                      </button>
                      <button
                        onClick={() => setConfirmingDeleteId(null)}
                        disabled={isDeleting}
-                       className="p-2 text-xs font-bold text-sand-600 bg-sand-50 hover:bg-sand-100 rounded-lg transition-all disabled:opacity-50"
+                       className="p-2 text-xs font-bold text-sand-600 bg-sand-50 hover:bg-sand-100 rounded-md transition-all disabled:opacity-50"
                      >
                        Cancel
                      </button>
@@ -405,7 +397,7 @@ function LabResultsPage() {
                    <button 
                       onClick={() => setConfirmingDeleteId(selectedFeedback.id)}
                       disabled={isDeleting}
-                      className="p-3 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-full transition-all shrink-0 disabled:opacity-50"
+                      className="p-2.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-all shrink-0 disabled:opacity-50"
                       title="Delete Report"
                    >
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
@@ -414,31 +406,31 @@ function LabResultsPage() {
                </div>
             </div>
 
-            {/* Report Overview Stats */}
+            {/* Report Overview Stats (Flat inside cards — no nested boxes) */}
             {detailStats && (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-in fade-in duration-500">
-                 <div className="col-span-1 bg-surface-card rounded-2xl p-8 shadow-sm">
-                   <p className="text-sm font-semibold text-sand-500 mb-2">Total Results</p>
-                   <p className="text-5xl font-bold text-sand-900 leading-none mb-8">{detailStats.total}</p>
-                   <div className="space-y-3">
-                     <div className="flex items-center justify-between px-4 py-3 bg-emerald-50/50 rounded-xl">
-                        <span className="text-lg font-bold text-emerald-600">{detailStats.normal}</span>
-                        <span className="text-xs font-semibold text-emerald-600">Normal</span>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                 <div className="col-span-1 bg-surface-card border border-sand-200 rounded-lg p-6 shadow-sm">
+                   <p className="text-xs font-bold uppercase tracking-wider text-sand-500 mb-2">Total Results</p>
+                   <p className="text-4xl font-bold text-sand-900 leading-none mb-6">{detailStats.total}</p>
+                   <div className="divide-y divide-sand-100 border-t border-sand-100">
+                     <div className="flex items-center justify-between py-2.5">
+                        <span className="text-xs font-bold uppercase text-emerald-700">Normal</span>
+                        <span className="text-base font-bold text-emerald-700">{detailStats.normal}</span>
                      </div>
-                     <div className="flex items-center justify-between px-4 py-3 bg-amber-50/50 rounded-xl">
-                        <span className="text-lg font-bold text-amber-600">{detailStats.abnormal}</span>
-                        <span className="text-xs font-semibold text-amber-600">Abnormal</span>
+                     <div className="flex items-center justify-between py-2.5">
+                        <span className="text-xs font-bold uppercase text-amber-700">Abnormal</span>
+                        <span className="text-base font-bold text-amber-700">{detailStats.abnormal}</span>
                      </div>
                    </div>
                  </div>
 
-                 <div className="col-span-2 bg-surface-card rounded-2xl p-8 shadow-sm">
-                    <h3 className="text-sm font-semibold text-sand-500 mb-6">Biomarker Categories</h3>
-                    <div className="grid grid-cols-2 gap-4">
+                 <div className="col-span-2 bg-surface-card border border-sand-200 rounded-lg p-6 shadow-sm">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-sand-500 mb-4">Biomarker Categories</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 divide-y sm:divide-y-0">
                        {detailStats.categories.map(({ name, count }) => (
-                          <div key={name} className="p-4 bg-sand-50/50 rounded-xl flex justify-between items-center">
-                             <span className="text-sm font-bold text-sand-900 truncate pr-4">{name}</span>
-                             <span className="text-xs font-semibold text-sand-500 bg-surface px-2 py-1 rounded-md">
+                          <div key={name} className="py-2.5 border-b border-sand-100 flex justify-between items-center">
+                             <span className="text-sm font-semibold text-sand-900 truncate pr-4">{name}</span>
+                             <span className="text-xs font-bold text-sand-500">
                                 {count}
                              </span>
                           </div>
@@ -448,23 +440,21 @@ function LabResultsPage() {
               </div>
             )}
 
-
-
             {/* Detailed Table Section */}
             <div className="pb-10">
-               <div className="flex flex-col sm:flex-row justify-between items-center mb-6">
+               <div className="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
                   <h4 className="text-lg font-bold text-sand-900">Extracted Biomarkers</h4>
                   
                   {/* Inline Category Filter */}
-                  <div className="flex items-center bg-surface-card p-1 rounded-full shadow-sm">
+                  <div className="flex flex-wrap items-center gap-1.5">
                      {categories.map(category => (
                         <button
                            key={category}
                            onClick={() => setSelectedCategory(category)}
-                           className={`px-4 py-1.5 text-xs font-semibold rounded-full transition-all ${
+                           className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-all ${
                               selectedCategory === category
                                  ? 'bg-sand-800 text-sand-50'
-                                 : 'text-sand-500 hover:text-sand-900'
+                                 : 'bg-surface-card border border-sand-200 text-sand-600 hover:text-sand-900'
                            }`}
                         >
                            {category === 'all' ? 'All' : category}
@@ -473,20 +463,20 @@ function LabResultsPage() {
                   </div>
                </div>
 
-               <div className="bg-surface-card rounded-2xl overflow-hidden shadow-sm">
+               <div className="bg-surface-card border border-sand-200 rounded-lg overflow-hidden shadow-sm">
                  <div className="overflow-x-auto">
                    <table className="w-full text-left border-collapse">
                      <thead>
-                       <tr className="bg-surface/50">
-                         <th className="px-8 py-5 text-xs font-semibold text-sand-500 uppercase">Biomarker</th>
-                         <th className="px-8 py-5 text-xs font-semibold text-sand-500 uppercase text-center">Result</th>
-                         <th className="px-8 py-5 text-xs font-semibold text-sand-500 uppercase text-center">Normal Limits</th>
-                         <th className="px-8 py-5 text-xs font-semibold text-sand-500 uppercase text-center">Assessment</th>
-                         <th className="px-8 py-5 text-xs font-semibold text-sand-500 uppercase text-right">Date</th>
-                         <th className="px-6 py-5"></th>
+                       <tr className="bg-sand-50/70 border-b border-sand-200">
+                         <th className="px-6 py-4 text-xs font-semibold text-sand-500 uppercase">Biomarker</th>
+                         <th className="px-6 py-4 text-xs font-semibold text-sand-500 uppercase text-center">Result</th>
+                         <th className="px-6 py-4 text-xs font-semibold text-sand-500 uppercase text-center">Normal Limits</th>
+                         <th className="px-6 py-4 text-xs font-semibold text-sand-500 uppercase text-center">Assessment</th>
+                         <th className="px-6 py-4 text-xs font-semibold text-sand-500 uppercase text-right">Date</th>
+                         <th className="px-6 py-4"></th>
                        </tr>
                      </thead>
-                     <tbody className="divide-y divide-sand-50">
+                     <tbody className="divide-y divide-sand-100">
                        {filteredTests.map((test: LabTest) => {
                          const def = getLabDefinition(test.testName);
                          const isExpanded = expandedRowId === test.id;
@@ -495,73 +485,71 @@ function LabResultsPage() {
                            <Fragment key={test.id}>
                              <tr 
                                onClick={() => setExpandedRowId(isExpanded ? null : test.id)}
-                               className={`group transition-all cursor-pointer ${isExpanded ? 'bg-sand-50/50' : 'hover:bg-sand-50/50'}`}
+                               className={`group transition-colors cursor-pointer ${isExpanded ? 'bg-sand-50/60' : 'hover:bg-sand-50/40'}`}
                              >
-                               <td className="px-8 py-6">
+                               <td className="px-6 py-5">
                                  <p className="text-sm font-bold text-sand-900">{test.testName}</p>
-                                 <p className="text-xs font-medium text-sand-400 mt-1">{test.category}</p>
+                                 <p className="text-xs font-medium text-sand-400 mt-0.5">{test.category}</p>
                                </td>
-                               <td className="px-8 py-6 text-center">
+                               <td className="px-6 py-5 text-center">
                                  <div className="flex items-baseline justify-center gap-1.5">
-                                   <span className="text-lg font-bold text-sand-900 tracking-tight">{test.value}</span>
+                                   <span className="text-base font-bold text-sand-900">{test.value}</span>
                                    <span className="text-xs font-medium text-sand-400">{test.unit}</span>
                                  </div>
                                </td>
-                               <td className="px-8 py-6 text-center">
-                                  <span className="text-xs font-medium text-sand-500 bg-surface px-3 py-1 rounded-full">
+                               <td className="px-6 py-5 text-center">
+                                  <span className="text-xs font-medium text-sand-500">
                                      {test.referenceRange ? (test.referenceRange.text || `${test.referenceRange.min ?? ''} — ${test.referenceRange.max ?? ''}`) : 'N/A'}
                                   </span>
                                </td>
-                               <td className="px-8 py-6 text-center">
-                                 <div className={`mx-auto w-fit px-4 py-1.5 rounded-full text-xs font-semibold uppercase ${STATUS_BADGE_CLASSES[test.status]} shadow-sm`}>
+                               <td className="px-6 py-5 text-center">
+                                 <div className={`mx-auto w-fit px-3 py-1 rounded text-xs font-bold uppercase ${STATUS_BADGE_CLASSES[test.status]}`}>
                                    {test.status}
                                  </div>
                                </td>
-                               <td className="px-8 py-6 whitespace-nowrap text-right">
+                               <td className="px-6 py-5 whitespace-nowrap text-right">
                                  <div className="text-xs font-semibold text-sand-900">
                                    {test.date && !isNaN(new Date(test.date).getTime()) 
                                      ? new Date(test.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
                                      : <span className="text-sand-400 italic">Date is missing</span>}
                                  </div>
                                </td>
-                               <td className="px-6 py-6 text-right">
-                                 <svg className={`w-5 h-5 text-sand-400 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                               <td className="px-6 py-5 text-right">
+                                 <svg className={`w-4 h-4 text-sand-400 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                                  </svg>
                                </td>
                              </tr>
                              
                              {isExpanded && (
-                               <tr className="bg-sand-50/50 border-b border-sand-100">
-                                 <td colSpan={6} className="px-8 pb-6 pt-0">
-                                   <div className="flex flex-col gap-4 max-w-3xl animate-in slide-in-from-top-2 fade-in duration-300">
+                               <tr className="bg-sand-50/40">
+                                 <td colSpan={6} className="px-6 pb-5 pt-1">
+                                   <div className="flex flex-col gap-3 max-w-3xl border-l-2 border-sand-300 pl-4 py-1">
                                       {def ? (
-                                        <div className="bg-white p-5 rounded-xl border border-sand-200 shadow-sm">
-                                          <h4 className="text-xs font-bold uppercase tracking-wider text-sand-500 mb-2">What is {def.title}?</h4>
+                                        <div>
+                                          <h4 className="text-xs font-bold uppercase tracking-wider text-sand-500 mb-1">What is {def.title}?</h4>
                                           <p className="text-sm text-sand-800 leading-relaxed">{def.definition}</p>
                                           
                                           {test.status === 'low' && def.low && (
-                                            <p className="mt-3 text-sm font-semibold text-blue-700 bg-blue-50 px-4 py-2 rounded-lg">↓ {def.low}</p>
+                                            <p className="mt-2 text-xs font-semibold text-blue-700">↓ {def.low}</p>
                                           )}
                                           {test.status === 'high' && def.high && (
-                                            <p className="mt-3 text-sm font-semibold text-amber-700 bg-amber-50 px-4 py-2 rounded-lg">↑ {def.high}</p>
+                                            <p className="mt-2 text-xs font-semibold text-amber-700">↑ {def.high}</p>
                                           )}
                                           {(test.status === 'borderline') && (def.low || def.high) && (
-                                            <p className="mt-3 text-sm font-semibold text-amber-600 bg-amber-50 px-4 py-2 rounded-lg">
+                                            <p className="mt-2 text-xs font-semibold text-amber-700">
                                               Your result is borderline. Keeping this within normal limits is important for your health.
                                             </p>
                                           )}
                                         </div>
                                       ) : (
-                                        <div className="bg-white p-5 rounded-xl border border-sand-200 border-dashed">
-                                          <p className="text-sm text-sand-500 italic">No detailed explanation available for this biomarker.</p>
-                                        </div>
+                                        <p className="text-sm text-sand-500 italic">No detailed explanation available for this biomarker.</p>
                                       )}
                                       <button 
                                         onClick={(e) => { e.stopPropagation(); setSelectedTest(test); }}
-                                        className="text-xs font-bold text-amber-600 hover:text-amber-700 flex items-center gap-1 w-fit ml-2"
+                                        className="text-xs font-bold text-amber-600 hover:text-amber-700 flex items-center gap-1 w-fit"
                                       >
-                                        View Historical Timeline <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" /></svg>
+                                        View Historical Timeline <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" /></svg>
                                       </button>
                                    </div>
                                  </td>
@@ -572,7 +560,7 @@ function LabResultsPage() {
                        })}
                        {filteredTests.length === 0 && (
                           <tr>
-                             <td colSpan={6} className="px-8 py-12 text-center text-sm font-medium text-sand-400">
+                             <td colSpan={6} className="px-6 py-12 text-center text-sm font-medium text-sand-400">
                                 No biomarkers found for this category.
                              </td>
                           </tr>
@@ -596,44 +584,43 @@ function LabResultsPage() {
 
       {/* SLIDE-OUT DRAWER FOR TEST DETAILS */}
       <div 
-         className={`fixed inset-y-0 right-0 w-full md:w-[480px] bg-surface-card shadow-2xl transition-transform duration-300 ease-in-out z-50 overflow-y-auto border-l border-sand-100 ${
+         className={`fixed inset-y-0 right-0 w-full md:w-[480px] bg-surface-card shadow-2xl transition-transform duration-300 ease-in-out z-50 overflow-y-auto border-l border-sand-200 ${
             selectedTest ? 'translate-x-0' : 'translate-x-full'
          }`}
       >
          {selectedTest && (
             <div className="flex flex-col h-full">
                {/* Drawer Header */}
-               <div className="p-8 border-b border-sand-100 bg-surface/50 sticky top-0 z-10 flex justify-between items-start">
+               <div className="p-8 border-b border-sand-200 bg-surface sticky top-0 z-10 flex justify-between items-start">
                   <div>
-                     <span className="text-xs font-semibold text-sand-500 uppercase block mb-3">Biomarker Details</span>
-                     <h2 className="text-3xl font-bold text-sand-900 tracking-tight leading-none mb-4">{selectedTest.testName}</h2>
-                     <div className={`w-fit px-4 py-1.5 rounded-full text-xs font-semibold uppercase shadow-sm ${STATUS_BADGE_CLASSES[selectedTest.status]}`}>
+                     <span className="text-xs font-semibold text-sand-500 uppercase block mb-2">Biomarker Details</span>
+                     <h2 className="text-3xl font-bold text-sand-900 tracking-tight leading-none mb-3">{selectedTest.testName}</h2>
+                     <div className={`w-fit px-3 py-1 rounded text-xs font-bold uppercase ${STATUS_BADGE_CLASSES[selectedTest.status]}`}>
                         {selectedTest.status} Assessment
                      </div>
                   </div>
                   <button 
                      onClick={() => setSelectedTest(null)}
-                     className="p-2 text-sand-400 hover:text-sand-900 bg-surface rounded-full shadow-sm transition-all"
+                     className="p-2 text-sand-400 hover:text-sand-900 bg-surface rounded-md transition-all"
                   >
                      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" /></svg>
                   </button>
                </div>
 
                {/* Drawer Content */}
-               <div className="p-8 space-y-10 flex-1">
-                  
+               <div className="p-8 space-y-8 flex-1">
                   {/* Result vs Normal Limits */}
-                  <div className="grid grid-cols-2 gap-4">
-                     <div className="bg-surface p-6 rounded-2xl shadow-sm">
-                        <p className="text-xs font-semibold text-sand-400 uppercase tracking-wider mb-2">Result</p>
+                  <div className="grid grid-cols-2 gap-6 pb-6 border-b border-sand-200">
+                     <div>
+                        <p className="text-xs font-semibold text-sand-400 uppercase tracking-wider mb-1">Result</p>
                         <p className="text-3xl font-bold text-sand-900">
                            {selectedTest.value}
                            <span className="text-base text-sand-400 ml-1 font-bold">{selectedTest.unit}</span>
                         </p>
                      </div>
-                     <div className="bg-surface p-6 rounded-2xl shadow-sm">
-                        <p className="text-xs font-semibold text-sand-400 uppercase tracking-wider mb-2">Limit</p>
-                        <p className="text-lg font-bold text-sand-900 mt-2">
+                     <div>
+                        <p className="text-xs font-semibold text-sand-400 uppercase tracking-wider mb-1">Limit</p>
+                        <p className="text-lg font-bold text-sand-900 mt-1">
                            {selectedTest.referenceRange ? (selectedTest.referenceRange.text || `${selectedTest.referenceRange.min ?? ''} — ${selectedTest.referenceRange.max ?? ''}`) : 'N/A'}
                         </p>
                      </div>
@@ -641,10 +628,10 @@ function LabResultsPage() {
 
                   {/* Visual Analysis Scale */}
                   <div>
-                     <div className="flex justify-between mb-3">
+                     <div className="flex justify-between mb-2">
                         <span className="text-xs font-semibold text-sand-500 uppercase">Analysis Range</span>
                      </div>
-                     <div className="h-3 w-full bg-sand-100 rounded-full overflow-hidden flex">
+                     <div className="h-2.5 w-full bg-sand-100 rounded overflow-hidden flex">
                         <div className="h-full bg-amber-300" style={{ width: '20%' }} />
                         <div className="h-full bg-emerald-300" style={{ width: '60%' }} />
                         <div className="h-full bg-amber-300" style={{ width: '20%' }} />
@@ -652,18 +639,16 @@ function LabResultsPage() {
                   </div>
 
                   {/* Clinical Guidance */}
-                  <div>
-                     <h4 className="text-xs font-semibold text-sand-500 uppercase mb-3">Clinical Guidance</h4>
-                     <div className="bg-sand-50/50 p-6 rounded-2xl">
-                        <p className="text-sm font-medium text-sand-700 leading-relaxed italic">
-                           "This measurement provides a snapshot of your physiological state. While AI analysis highlights key trends, all medical results should be reviewed with your primary healthcare provider."
-                        </p>
-                     </div>
+                  <div className="pb-6 border-b border-sand-200">
+                     <h4 className="text-xs font-semibold text-sand-500 uppercase mb-2">Clinical Guidance</h4>
+                     <p className="text-sm font-medium text-sand-700 leading-relaxed italic">
+                        "This measurement provides a snapshot of your physiological state. While AI analysis highlights key trends, all medical results should be reviewed with your primary healthcare provider."
+                     </p>
                   </div>
 
                   {/* Historical Timeline */}
                   <div>
-                     <h4 className="text-xs font-semibold text-sand-500 uppercase mb-6">Historical Timeline</h4>
+                     <h4 className="text-xs font-semibold text-sand-500 uppercase mb-5">Historical Timeline</h4>
                      <div className="space-y-6 relative pl-4">
                         <div className="absolute left-[23px] top-2 bottom-2 w-[2px] bg-sand-200" />
                         {groupedTests[selectedTest.testName]?.history.map((h) => (

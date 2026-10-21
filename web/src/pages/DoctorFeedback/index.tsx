@@ -147,7 +147,7 @@ export default function DoctorFeedback() {
                         <div className="flex justify-between items-center">
                           <div className="flex items-center gap-2">
                             {getStarRatingRepresentation(review.rating)}
-                            <span className="text-xs font-bold text-sand-700 bg-sand-50 px-1.5 py-0.5 rounded-lg border border-sand-150">
+                            <span className="text-xs font-bold text-sand-700">
                               {review.rating}.0
                             </span>
                           </div>
@@ -157,7 +157,7 @@ export default function DoctorFeedback() {
                         </div>
 
                         {review.comments ? (
-                          <p className="text-sm text-sand-800 leading-relaxed font-medium italic bg-sand-50/30 p-3 rounded border border-sand-100">
+                          <p className="text-sm text-sand-800 leading-relaxed font-medium italic">
                             "{review.comments}"
                           </p>
                         ) : (

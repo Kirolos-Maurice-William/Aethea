@@ -11,11 +11,10 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
     <div
       ref={ref}
       className={cn(
-        "rounded-lg bg-surface-card overflow-hidden relative border-l-[3px] border-l-cafe/80 border-y border-r border-transparent",
-        "after:absolute after:bottom-0 after:left-[30%] after:w-[40%] after:h-[1px] after:bg-gradient-to-r after:from-transparent after:via-sand-900/20 after:to-transparent",
+        "rounded-lg bg-surface-card overflow-hidden relative border border-sand-200",
         interactive ? "transition-all cursor-pointer hover:bg-sand-50/60 shadow-sm" : "shadow-sm",
         selected 
-          ? "border border-sand-500 bg-sand-50/30 ring-1 ring-sand-500" 
+          ? "border-sand-600 bg-sand-50/30 ring-1 ring-sand-600" 
           : "",
         className
       )}
