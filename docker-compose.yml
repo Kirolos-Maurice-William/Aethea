@@ -1,0 +1,197 @@
+# =============================================
+# Aethea Medical Platform — Docker Compose
+# One command to start everything:
+#   docker compose up              (dev — default)
+#   docker compose --profile prod up  (production)
+#   docker compose --profile tools up  (dev + admin UIs)
+# =============================================
+
+services:
+  # ============ DATA STORES ============
+
+  # postgres block removed - using Supabase Cloud DB
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: aethea-redis
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru", "--requirepass", "${REDIS_PASSWORD:-redispass}"]
+    networks:
+      - aethea-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-redispass}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============ APPLICATION SERVICES ============
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: development
+    container_name: aethea-backend
+    restart: unless-stopped
+    ports:
+      - "${BACKEND_PORT:-3001}:3001"
+    env_file:
+      - ./backend/.env
+    environment:
+      REDIS_URL: redis://:${REDIS_PASSWORD:-redispass}@redis:6379
+    volumes:
+      - ./backend/src:/app/src
+      - ./backend/prisma:/app/prisma
+      - ./backend/medicines-data:/app/medicines-data:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - aethea-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3001/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+      target: development
+    container_name: aethea-web
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-5173}:5173"
+    env_file:
+      - ./web/.env
+    volumes:
+      - ./web/src:/app/web/src
+      - ./web/index.html:/app/web/index.html
+      - ./web/vite.config.ts:/app/web/vite.config.ts
+      - ./web/postcss.config.cjs:/app/web/postcss.config.cjs
+      - ./web/tailwind.config.cjs:/app/web/tailwind.config.cjs
+      - ./core:/app/core
+      - /app/core/node_modules
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - aethea-network
+
+  # ============ PRODUCTION SERVICES ============
+
+  backend-prod:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: production
+    container_name: aethea-backend-prod
+    restart: unless-stopped
+    ports:
+      - "${BACKEND_PORT:-3001}:3001"
+    env_file:
+      - ./backend/.env
+    environment:
+      NODE_ENV: production
+      REDIS_URL: redis://:${REDIS_PASSWORD:-redispass}@redis:6379
+    volumes:
+      - ./backend/medicines-data:/app/medicines-data:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      aethea-network:
+        aliases:
+          - backend
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "1.0"
+    profiles:
+      - prod
+
+  web-prod:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+      target: production
+      args:
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY}
+        VITE_API_URL: ${VITE_API_URL:-https://api.aethea.me}
+    container_name: aethea-web-prod
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      backend-prod:
+        condition: service_started
+    networks:
+      aethea-network:
+        aliases:
+          - web
+    profiles:
+      - prod
+
+  # ============ DEV TOOLS (optional) ============
+
+  pgadmin:
+    image: dpage/pgadmin4:9.3
+    container_name: aethea-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@aethea.me}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin}
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - aethea-network
+    profiles:
+      - tools
+
+  redisinsight:
+    image: redis/redisinsight:2.68
+    container_name: aethea-redisinsight
+    restart: unless-stopped
+    ports:
+      - "5540:5540"
+    networks:
+      - aethea-network
+    depends_on:
+      redis:
+        condition: service_healthy
+    profiles:
+      - tools
+
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    container_name: aethea-mailhog
+    restart: unless-stopped
+    ports:
+      - "1025:1025"   # SMTP
+      - "8025:8025"   # Web UI
+    networks:
+      - aethea-network
+    profiles:
+      - tools
+
+# ============ VOLUMES ============
+volumes:
+  redis_data:
+  pgadmin_data:
+
+# ============ NETWORKS ============
+networks:
+  aethea-network:
+    name: aethea-network
+    driver: bridge
