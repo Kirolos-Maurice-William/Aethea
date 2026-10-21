@@ -541,7 +541,7 @@ const LandingPage = () => {
 
 const AppLayout = ({ children }: { children: React.ReactNode }) => {
   const [isMobileOpen, setMobileOpen] = useState(false);
-  const [isDesktopCollapsed, setDesktopCollapsed] = useState(true);
+  const [isDesktopCollapsed, setDesktopCollapsed] = useState(false);
   const { isModalOpen, setIsModalOpen } = useAiUpload();
 
   return (
@@ -553,7 +553,7 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => {
         onClose={() => setIsModalOpen(false)} 
       />
 
-      <div className={`hidden lg:block flex-shrink-0 transition-[width] duration-300 ease-in-out ${isDesktopCollapsed ? 'w-[112px]' : 'w-[292px]'}`} aria-hidden="true" />
+      <div className={`hidden lg:block flex-shrink-0 transition-[width] duration-200 ease-in-out ${isDesktopCollapsed ? 'w-[72px]' : 'w-[232px]'}`} aria-hidden="true" />
       
       <Sidebar 
         isOpen={isMobileOpen} 

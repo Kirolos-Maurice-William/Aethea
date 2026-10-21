@@ -11,10 +11,10 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
     <div
       ref={ref}
       className={cn(
-        "rounded-lg bg-surface-card overflow-hidden relative border border-sand-200",
-        interactive ? "transition-all cursor-pointer hover:bg-sand-50/60 shadow-sm" : "shadow-sm",
+        "rounded-lg bg-surface-card overflow-hidden relative border border-sand-200/80",
+        interactive ? "transition-colors cursor-pointer hover:bg-sand-50/70" : "",
         selected 
-          ? "border-sand-600 bg-sand-50/30 ring-1 ring-sand-600" 
+          ? "border-sand-400 bg-organic-terracotta/20" 
           : "",
         className
       )}
@@ -33,7 +33,7 @@ CardHeader.displayName = "CardHeader";
 
 export const CardTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLHeadingElement>>(
   ({ className, ...props }, ref) => (
-    <h3 ref={ref} className={cn("font-serif text-2xl font-semibold leading-none tracking-tight text-sand-900", className)} {...props} />
+    <h3 ref={ref} className={cn("font-serif text-2xl font-normal leading-none tracking-tight text-sand-900", className)} {...props} />
   )
 );
 CardTitle.displayName = "CardTitle";

@@ -1,31 +1,11 @@
-import React, { useMemo, useTransition } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { ArrowUpRight, Calendar, Clock, MapPin } from 'lucide-react';
 import { useAuth } from '@core/auth/useAuth';
-import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/Card';
-import { CalendarIcon, LabIcon, ProfileIcon, DoctorIcon } from '../../components/Icons';
 import { medicalApi } from '../../services/medicalApi';
-import { FeatureHeader } from '../../components/FeatureHeader';
 import { useDoctorSchedules } from '../../hooks/useDoctors';
 import { useNotifications } from '../../hooks/useNotifications';
-
-function SkeletonBlock({ className = '' }: { className?: string }) {
-  return <div className={`animate-pulse rounded-lg bg-sand-200/60 ${className}`} />;
-}
-
-function SkeletonKpiCard() {
-  return (
-    <Card className="border-transparent">
-      <CardContent className="p-6 flex items-center gap-5">
-        <SkeletonBlock className="h-12 w-12 rounded-lg shrink-0" />
-        <div className="flex-1 space-y-2">
-          <SkeletonBlock className="h-7 w-16" />
-          <SkeletonBlock className="h-4 w-28" />
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
 
 function getWeekRange(): { start: string; end: string } {
   const now = new Date();
@@ -43,15 +23,7 @@ function getWeekRange(): { start: string; end: string } {
 }
 
 export default function DoctorDashboard() {
-  const navigate = useNavigate();
   const { session } = useAuth();
-  const [isPending, startTransition] = useTransition();
-
-  const handleNavigate = (path: string) => {
-    startTransition(() => {
-      navigate(path);
-    });
-  };
 
   const { data: profile } = useQuery({
     queryKey: ['doctorProfile'],
@@ -60,7 +32,7 @@ export default function DoctorDashboard() {
   });
 
   const { schedules, loading: isSchedulesLoading } = useDoctorSchedules(profile?.id || '');
-  
+
   const { data: reviews, isLoading: isReviewsLoading } = useQuery({
     queryKey: ['doctorReviews'],
     queryFn: () => medicalApi.fetchDoctorReviews(),
@@ -76,14 +48,14 @@ export default function DoctorDashboard() {
     enabled: !!session,
   });
 
-  const { notifications, loading: isNotificationsLoading } = useNotifications();
+  const { notifications } = useNotifications();
 
   const todayStr = new Date().toISOString().split('T')[0];
   const weekRange = useMemo(() => getWeekRange(), []);
 
   const weeklyPatientCount = useMemo(() => {
     return schedules
-      .filter(s => {
+      .filter((s) => {
         const d = s.scheduleDate.split('T')[0];
         return d >= weekRange.start && d <= weekRange.end;
       })
@@ -92,194 +64,326 @@ export default function DoctorDashboard() {
 
   const upcomingSchedules = useMemo(() => {
     return schedules
-      .filter(s => s.scheduleDate.split('T')[0] >= todayStr && s.isPublished)
+      .filter((s) => s.scheduleDate.split('T')[0] >= todayStr && s.isPublished)
       .sort((a, b) => a.scheduleDate.localeCompare(b.scheduleDate));
   }, [schedules, todayStr]);
 
   const futurePublishedCount = upcomingSchedules.length;
-  const recentNotifications = useMemo(() => notifications.slice(0, 5), [notifications]);
+  const recentNotifications = useMemo(() => notifications.slice(0, 4), [notifications]);
 
   const averageRating = reviews?.averageRating ?? 0;
   const totalReviews = reviews?.totalReviews ?? 0;
-  const recentFeedbacks = reviews?.feedbacks?.slice(0, 4) || [];
+  const recentFeedbacks = reviews?.feedbacks?.slice(0, 3) || [];
   const sharedRecordsTotal = sharedTotal ?? 0;
 
-  const isKpiLoading = isSchedulesLoading || isReviewsLoading || isSharedLoading;
-
   return (
-    <div className={`max-w-5xl mx-auto p-10 space-y-12 transition-opacity duration-200 ${isPending ? 'opacity-70' : 'opacity-100'}`}>
-      
-      <FeatureHeader
-        title="Doctor Command Center"
-        subtitle={
-          profile
-            ? `Welcome back, Dr. ${profile.firstName} ${profile.lastName}. Here is your high-level overview.`
-            : 'Loading your workspace...'
-        }
-      >
+    <div className="max-w-5xl mx-auto px-4 sm:px-10 py-8 sm:py-12 space-y-14">
+      {/* Editorial Header */}
+      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="space-y-3">
+          <p className="text-[11px] font-medium tracking-[0.2em] uppercase text-sand-500">
+            Clinical Overview
+          </p>
+          <h1 className="font-serif text-4xl sm:text-5xl font-normal text-sand-900 tracking-tight leading-[1.1]">
+            {profile ? `Dr. ${profile.firstName} ${profile.lastName}` : 'Doctor Workspace'}
+          </h1>
+          <p className="text-base text-sand-600 max-w-2xl font-light leading-relaxed">
+            {profile?.specialty
+              ? `${profile.specialty} · ${profile.clinicName || 'Primary Practice'}`
+              : 'Manage your live clinic queue, schedules, and shared patient records.'}
+          </p>
+        </div>
+
         {profile?.verified && (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-sand-50 text-sand-900 border border-sand-200">
-            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-            </svg>
-            Verified {profile.specialty}
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-organic-terracotta/45 text-sand-900 text-xs font-medium shrink-0">
+            Verified Specialist
           </span>
         )}
-      </FeatureHeader>
+      </header>
 
-      {/* ── KPI Strip ── */}
-      <div className="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {isKpiLoading ? (
-          <>
-            <SkeletonKpiCard />
-            <SkeletonKpiCard />
-            <SkeletonKpiCard />
-            <SkeletonKpiCard />
-          </>
-        ) : (
-          <>
-            <Card className="cursor-pointer border-transparent hover:shadow-sm transition-shadow" onClick={() => handleNavigate('/clinic-hours')}>
-              <CardContent className="p-5 flex items-center gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-sand-50 text-sand-900 shrink-0">
-                  <DoctorIcon className="h-6 w-6" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-sand-900 leading-none">{weeklyPatientCount}</p>
-                  <p className="text-xs text-sand-500 font-medium mt-1">This Week's Patients</p>
-                </div>
-              </CardContent>
-            </Card>
+      {/* Open Hairline Metric Strip */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-8">
+        <Link
+          to="/doctor/queue"
+          className="group border-t border-sand-200 pt-5 block transition-colors hover:border-sand-400"
+        >
+          <div className="flex items-center justify-between text-[11px] font-medium tracking-[0.18em] uppercase text-sand-500 mb-2">
+            <span>Weekly Patients</span>
+            <ArrowUpRight className="w-3.5 h-3.5 text-sand-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-sand-800" />
+          </div>
+          <p className="font-serif text-4xl font-normal text-sand-900 tracking-tight">
+            {isSchedulesLoading ? '...' : weeklyPatientCount}
+          </p>
+          <p className="text-xs text-sand-500 mt-1.5">Booked across active sessions</p>
+        </Link>
 
-            <Card className="cursor-pointer border-transparent hover:shadow-sm transition-shadow" onClick={() => handleNavigate('/clinic-hours')}>
-              <CardContent className="p-5 flex items-center gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-sand-50 text-sand-900 shrink-0">
-                  <CalendarIcon className="h-6 w-6" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-sand-900 leading-none">{futurePublishedCount}</p>
-                  <p className="text-xs text-sand-500 font-medium mt-1">Upcoming Schedules</p>
-                </div>
-              </CardContent>
-            </Card>
+        <Link
+          to="/clinic-hours"
+          className="group border-t border-sand-200 pt-5 block transition-colors hover:border-sand-400"
+        >
+          <div className="flex items-center justify-between text-[11px] font-medium tracking-[0.18em] uppercase text-sand-500 mb-2">
+            <span>Clinic Sessions</span>
+            <ArrowUpRight className="w-3.5 h-3.5 text-sand-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-sand-800" />
+          </div>
+          <p className="font-serif text-4xl font-normal text-sand-900 tracking-tight">
+            {isSchedulesLoading ? '...' : futurePublishedCount}
+          </p>
+          <p className="text-xs text-sand-500 mt-1.5">Upcoming published days</p>
+        </Link>
 
-            <Card className="cursor-pointer border-transparent hover:shadow-sm transition-shadow" onClick={() => handleNavigate('/doctor/feedback')}>
-              <CardContent className="p-5 flex items-center gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-sand-50 text-sand-900 shrink-0">
-                  <ProfileIcon className="h-6 w-6" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-sand-900 leading-none">
-                    {totalReviews > 0 ? `${averageRating.toFixed(1)}★` : '—'}
-                  </p>
-                  <p className="text-xs text-sand-500 font-medium mt-1">
-                    {totalReviews > 0 ? `${totalReviews} review${totalReviews !== 1 ? 's' : ''}` : 'No reviews yet'}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
+        <Link
+          to="/doctor/shared-records"
+          className="group border-t border-sand-200 pt-5 block transition-colors hover:border-sand-400"
+        >
+          <div className="flex items-center justify-between text-[11px] font-medium tracking-[0.18em] uppercase text-sand-500 mb-2">
+            <span>Patient Records</span>
+            <ArrowUpRight className="w-3.5 h-3.5 text-sand-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-sand-800" />
+          </div>
+          <p className="font-serif text-4xl font-normal text-sand-900 tracking-tight">
+            {isSharedLoading ? '...' : sharedRecordsTotal}
+          </p>
+          <p className="text-xs text-sand-500 mt-1.5">Authorized health dossiers</p>
+        </Link>
 
-            <Card className="cursor-pointer border-transparent hover:shadow-sm transition-shadow" onClick={() => handleNavigate('/doctor/shared-records')}>
-              <CardContent className="p-5 flex items-center gap-4">
-                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-sand-50 text-sand-900 shrink-0">
-                  <LabIcon className="h-6 w-6" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-sand-900 leading-none">{sharedRecordsTotal}</p>
-                  <p className="text-xs text-sand-500 font-medium mt-1">Shared Health Folders</p>
-                </div>
-              </CardContent>
-            </Card>
-          </>
-        )}
-      </div>
+        <Link
+          to="/doctor/feedback"
+          className="group border-t border-sand-200 pt-5 block transition-colors hover:border-sand-400"
+        >
+          <div className="flex items-center justify-between text-[11px] font-medium tracking-[0.18em] uppercase text-sand-500 mb-2">
+            <span>Patient Rating</span>
+            <ArrowUpRight className="w-3.5 h-3.5 text-sand-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-sand-800" />
+          </div>
+          <p className="font-serif text-4xl font-normal text-sand-900 tracking-tight">
+            {isReviewsLoading ? '...' : totalReviews > 0 ? averageRating.toFixed(1) : 'New'}
+          </p>
+          <p className="text-xs text-sand-500 mt-1.5">
+            {totalReviews > 0 ? `From ${totalReviews} anonymous surveys` : 'No surveys yet'}
+          </p>
+        </Link>
+      </section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
-        {/* ── Recent Reviews Feed ── */}
-        <div className="lg:col-span-2">
-          <Card className="border-transparent">
-            <CardHeader className="pb-0 flex flex-row items-center justify-between">
-              <CardTitle>Recent Patient Reviews</CardTitle>
-            </CardHeader>
-            <CardContent className="pt-4">
-              {isReviewsLoading ? (
-                <div className="space-y-4">
-                   <SkeletonBlock className="h-24 w-full" />
-                   <SkeletonBlock className="h-24 w-full" />
-                </div>
-              ) : recentFeedbacks.length === 0 ? (
-                <div className="py-10 text-center border-2 border-dashed border-sand-100 rounded-xl">
-                  <p className="text-sm text-sand-500 font-medium mb-1">No reviews yet</p>
-                  <p className="text-xs text-sand-400">When patients leave feedback, it will appear here.</p>
-                </div>
-              ) : (
-                <div className="divide-y divide-sand-100">
-                  {recentFeedbacks.map((review) => (
-                    <div key={review.id} className="py-4 first:pt-0 last:pb-0">
-                      <div className="flex items-center justify-between mb-1.5">
-                        <div className="flex items-center gap-1 text-olive-600">
-                          {Array.from({ length: 5 }).map((_, i) => (
-                            <svg key={i} className={`h-4 w-4 ${i < review.rating ? 'fill-current' : 'text-sand-300 fill-sand-200'}`} viewBox="0 0 20 20">
-                              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                            </svg>
-                          ))}
+      {/* Two-Column Lower Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pt-2">
+        {/* Left Column: Upcoming Clinic Sessions & Recent Reviews */}
+        <section className="lg:col-span-7 space-y-12">
+          {/* Upcoming Sessions */}
+          <div>
+            <div className="flex items-baseline justify-between pb-4 border-b border-sand-200">
+              <div>
+                <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-sand-500 mb-1">
+                  Schedule
+                </p>
+                <h2 className="font-serif text-2xl font-normal text-sand-900">
+                  Upcoming Clinic Sessions
+                </h2>
+              </div>
+              <Link
+                to="/clinic-hours"
+                className="text-xs font-medium text-sand-600 hover:text-sand-900 transition-colors inline-flex items-center gap-1"
+              >
+                Manage hub
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            {isSchedulesLoading ? (
+              <p className="py-8 text-sm text-sand-500">Loading clinic sessions...</p>
+            ) : upcomingSchedules.length === 0 ? (
+              <div className="py-8 border-b border-sand-200/80 space-y-3">
+                <p className="text-sm text-sand-600">No upcoming published sessions.</p>
+                <Link
+                  to="/clinic-hours"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-sand-900 hover:text-sand-600 transition-colors"
+                >
+                  Configure weekly hours
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            ) : (
+              <div className="divide-y divide-sand-200/80 border-b border-sand-200/80">
+                {upcomingSchedules.slice(0, 4).map((s) => {
+                  const dateLabel = new Date(s.scheduleDate).toLocaleDateString('en-US', {
+                    weekday: 'short',
+                    month: 'short',
+                    day: 'numeric',
+                  });
+                  const startStr = new Date(s.startAt).toLocaleTimeString('en-US', {
+                    hour: 'numeric',
+                    minute: '2-digit',
+                  });
+                  const endStr = new Date(s.endAt).toLocaleTimeString('en-US', {
+                    hour: 'numeric',
+                    minute: '2-digit',
+                  });
+                  const clinicName =
+                    (s.clinicInfo as { clinicName?: string } | undefined)?.clinicName ||
+                    profile?.clinicName ||
+                    'Primary Clinic';
+
+                  return (
+                    <div
+                      key={s.id}
+                      className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2.5">
+                          <Calendar className="w-3.5 h-3.5 text-sand-400 shrink-0" />
+                          <span className="text-sm font-medium text-sand-900">{dateLabel}</span>
+                          <span className="text-xs text-sand-500">
+                            {startStr} to {endStr}
+                          </span>
                         </div>
-                        <span className="text-[10px] font-bold tracking-wider uppercase text-sand-400">
-                          {new Date(review.createdAt).toLocaleDateString([], { year: 'numeric', month: 'short', day: 'numeric' })}
-                        </span>
+                        <div className="flex items-center gap-2.5 text-xs text-sand-500">
+                          <MapPin className="w-3.5 h-3.5 text-sand-400 shrink-0" />
+                          <span>{clinicName}</span>
+                        </div>
                       </div>
-                      <p className="text-sm text-sand-700 italic">"{review.comments || 'No written comment'}"</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
 
-        {/* ── Recent Activity Feed ── */}
-        <div className="space-y-5">
-          {!isNotificationsLoading && recentNotifications.length > 0 && (
-            <Card className="border-transparent">
-              <CardHeader className="pb-0">
-                <CardTitle>Recent Activity</CardTitle>
-              </CardHeader>
-              <CardContent className="pt-4">
-                <div className="divide-y divide-sand-100">
-                  {recentNotifications.map((notif) => (
-                    <div key={notif.id} className="py-3 flex items-start gap-3">
-                      <div className={`mt-1 w-2 h-2 rounded-full shrink-0 ${notif.isRead ? 'bg-sand-300' : 'bg-olive-600'}`} />
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold text-sand-900 leading-snug">{notif.title}</p>
-                        <p className="text-xs text-sand-500 mt-0.5 line-clamp-1">{notif.body}</p>
+                      <div className="flex items-center gap-4 shrink-0">
+                        <span className="text-xs text-sand-700 font-medium">
+                          {s.bookedCount} / {s.maxPatients} booked
+                        </span>
+                        <Link
+                          to="/doctor/queue"
+                          className="px-3 py-1.5 rounded bg-organic-terracotta/45 hover:bg-organic-terracotta/75 text-sand-900 text-xs font-medium transition-colors"
+                        >
+                          Open Queue
+                        </Link>
                       </div>
-                      <span className="text-[10px] text-sand-400 font-medium shrink-0 mt-0.5">
-                        {new Date(notif.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric' })}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Recent Patient Reviews */}
+          <div>
+            <div className="flex items-baseline justify-between pb-4 border-b border-sand-200">
+              <div>
+                <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-sand-500 mb-1">
+                  Quality
+                </p>
+                <h2 className="font-serif text-2xl font-normal text-sand-900">
+                  Recent Patient Feedback
+                </h2>
+              </div>
+              <Link
+                to="/doctor/feedback"
+                className="text-xs font-medium text-sand-600 hover:text-sand-900 transition-colors inline-flex items-center gap-1"
+              >
+                All reviews
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            {isReviewsLoading ? (
+              <p className="py-8 text-sm text-sand-500">Loading feedback...</p>
+            ) : recentFeedbacks.length === 0 ? (
+              <p className="py-8 text-sm text-sand-500 border-b border-sand-200/80">
+                No patient feedback released yet.
+              </p>
+            ) : (
+              <div className="divide-y divide-sand-200/80 border-b border-sand-200/80">
+                {recentFeedbacks.map((review) => (
+                  <div key={review.id} className="py-4 space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="font-serif text-lg text-sand-900">
+                        {review.rating.toFixed(1)} / 5.0
+                      </span>
+                      <span className="text-[11px] text-sand-400">
+                        {new Date(review.createdAt).toLocaleDateString('en-US', {
+                          month: 'short',
+                          day: 'numeric',
+                          year: 'numeric',
+                        })}
                       </span>
                     </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {profile && !profile.verified && (
-            <Card className="border-olive-200 bg-olive-50/30">
-              <CardContent className="p-5">
-                <div className="flex items-start gap-3">
-                  <svg className="h-5 w-5 text-olive-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                  </svg>
-                  <div>
-                    <p className="text-sm font-semibold text-sand-900">Profile not verified</p>
-                    <p className="text-xs text-olive-700 mt-0.5">Submit your credentials for verification to appear in the patient marketplace.</p>
+                    <p className="text-sm text-sand-700 leading-relaxed">
+                      {review.comments || 'Completed consultation without written remarks.'}
+                    </p>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-        </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
 
+        {/* Right Column: Recent Activity & Quick Links */}
+        <section className="lg:col-span-5 space-y-10">
+          <div>
+            <div className="flex items-baseline justify-between pb-4 border-b border-sand-200">
+              <div>
+                <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-sand-500 mb-1">
+                  Updates
+                </p>
+                <h2 className="font-serif text-2xl font-normal text-sand-900">
+                  Recent Activity
+                </h2>
+              </div>
+              <Link
+                to="/notifications"
+                className="text-xs font-medium text-sand-600 hover:text-sand-900 transition-colors inline-flex items-center gap-1"
+              >
+                All updates
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            {recentNotifications.length === 0 ? (
+              <p className="py-6 text-sm text-sand-500 border-b border-sand-200/80">
+                No recent notifications.
+              </p>
+            ) : (
+              <div className="divide-y divide-sand-200/80 border-b border-sand-200/80">
+                {recentNotifications.map((notif) => (
+                  <div key={notif.id} className="py-3.5 space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs font-medium text-sand-900">{notif.title}</p>
+                      <span className="text-[11px] text-sand-400 shrink-0">
+                        {new Date(notif.createdAt).toLocaleDateString('en-US', {
+                          month: 'short',
+                          day: 'numeric',
+                        })}
+                      </span>
+                    </div>
+                    <p className="text-xs text-sand-600 leading-relaxed line-clamp-2">
+                      {notif.body}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-3 pt-2">
+            <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-sand-500">
+              Quick Actions
+            </p>
+            <div className="flex flex-col gap-2.5 pt-1">
+              <Link
+                to="/doctor/queue"
+                className="flex items-center justify-between py-2.5 px-3.5 rounded-lg bg-organic-terracotta/35 hover:bg-organic-terracotta/60 text-xs font-medium text-sand-900 transition-colors"
+              >
+                <span className="flex items-center gap-2">
+                  <Clock className="w-3.5 h-3.5 text-sand-700" />
+                  Launch Real-Time Queue Tracker
+                </span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+              <Link
+                to="/clinic-hours"
+                className="flex items-center justify-between py-2.5 px-3.5 rounded-lg bg-sand-200/50 hover:bg-sand-200/80 text-xs font-medium text-sand-800 transition-colors"
+              >
+                <span className="flex items-center gap-2">
+                  <Calendar className="w-3.5 h-3.5 text-sand-600" />
+                  Configure Clinic Hours & Locations
+                </span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );

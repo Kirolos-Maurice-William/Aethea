@@ -1,16 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@core/auth/useAuth';
-import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
-import { Select } from '../../components/ui/Select';
+import { FilterSelect } from '../../components/ui/FilterSelect';
 import { Label } from '../../components/ui/Label';
-import { 
-  CalendarIcon, 
-  LabIcon, 
-  DashboardIcon 
-} from '../../components/Icons';
-import { medicalApi, DoctorSchedule, ScheduleSlot, PatientHealthData, ReservationStatus } from '../../services/medicalApi';
+import {
+  medicalApi,
+  DoctorSchedule,
+  ScheduleSlot,
+  PatientHealthData,
+  ReservationStatus,
+} from '../../services/medicalApi';
 import { FeatureHeader } from '../../components/FeatureHeader';
 import { HealthDossierViewer } from '../../components/HealthDossierViewer';
 
@@ -21,14 +21,12 @@ export default function DoctorQueue() {
   const [selectedScheduleId, setSelectedScheduleId] = useState<string>('');
   const [slots, setSlots] = useState<ScheduleSlot[]>([]);
   const [selectedSlot, setSelectedSlot] = useState<ScheduleSlot | null>(null);
-  
-  // Health records decryption state
+
   const [healthData, setHealthData] = useState<PatientHealthData | null>(null);
   const [loadingHealthData, setLoadingHealthData] = useState(false);
   const [healthDataError, setHealthDataError] = useState<string | null>(null);
   const [healthFolderUnlocked, setHealthFolderUnlocked] = useState(false);
 
-  // Core status changes
   const [notes, setNotes] = useState('');
   const [loading, setLoading] = useState(true);
   const [updatingStatus, setUpdatingStatus] = useState(false);
@@ -40,22 +38,22 @@ export default function DoctorQueue() {
         setLoading(true);
         const docProfile = await medicalApi.fetchMyDoctorProfile();
         const scheduleResult = await medicalApi.fetchDoctorSchedules(docProfile.id);
-        
+
         const allSchedules = scheduleResult.schedules;
         setSchedules(allSchedules);
-        
+
         if (allSchedules.length > 0) {
-          // Try to find today's schedule
           const todayStr = new Date().toISOString().split('T')[0];
-          const todaySchedule = allSchedules.find(s => s.scheduleDate.split('T')[0] === todayStr);
-          
+          const todaySchedule = allSchedules.find(
+            (s) => s.scheduleDate.split('T')[0] === todayStr
+          );
           const defaultId = todaySchedule ? todaySchedule.id : allSchedules[0].id;
           setSelectedScheduleId(defaultId);
         }
         setError(null);
       } catch (err) {
         console.error('Failed to load schedules:', err);
-        setError('Could not retrieve clinical schedules. Please verify profile details.');
+        setError('Could not retrieve clinical schedules.');
       } finally {
         setLoading(false);
       }
@@ -66,7 +64,6 @@ export default function DoctorQueue() {
     }
   }, [session]);
 
-  // Load slots whenever schedule changes
   useEffect(() => {
     async function loadSlots() {
       if (!selectedScheduleId) return;
@@ -74,16 +71,20 @@ export default function DoctorQueue() {
         setLoading(true);
         const slotView = await medicalApi.fetchScheduleSlots(selectedScheduleId);
         setSlots(slotView.slots);
-        
-        // Reset slot selection and health data cache
-        setSelectedSlot(null);
+
+        const firstBooked =
+          slotView.slots.find((s) => s.status === 'in_progress') ||
+          slotView.slots.find((s) => s.status === 'confirmed') ||
+          slotView.slots.find((s) => s.status !== 'available') ||
+          null;
+        setSelectedSlot(firstBooked);
         setHealthFolderUnlocked(false);
         setHealthData(null);
         setNotes('');
         setError(null);
       } catch (err) {
         console.error('Failed to load schedule slots:', err);
-        setError('Error loading patients queue list.');
+        setError('Error loading queue sequence.');
       } finally {
         setLoading(false);
       }
@@ -92,53 +93,54 @@ export default function DoctorQueue() {
     void loadSlots();
   }, [selectedScheduleId]);
 
-  // Fetch health records when authorized, unlocked and requested
   const handleAccessHealthData = async (reservationId: string) => {
     try {
       setLoadingHealthData(true);
       setHealthDataError(null);
-      
+
       const data = await medicalApi.fetchPatientDataForReservation(reservationId);
       setHealthData(data);
       setHealthFolderUnlocked(true);
     } catch (err) {
-      console.error('Access audit or timeframe verification failed:', err);
       setHealthDataError(
-        err instanceof Error 
-          ? err.message 
-          : 'Access Forbidden: Medical histories are encrypted. Under HIPAA compliance, records are only accessible during the schedule day of the reservation.'
+        err instanceof Error
+          ? err.message
+          : 'Medical histories are encrypted and only accessible during the scheduled day of the consultation.'
       );
     } finally {
       setLoadingHealthData(false);
     }
   };
 
-  const handleUpdateStatus = async (reservationId: string, targetStatus: ReservationStatus) => {
+  const handleUpdateStatus = async (
+    reservationId: string,
+    targetStatus: ReservationStatus
+  ) => {
     try {
       setUpdatingStatus(true);
       setError(null);
-      
+
       await medicalApi.updateReservationStatus(reservationId, targetStatus, notes);
-      
-      // Refresh current slots list
+
       const slotView = await medicalApi.fetchScheduleSlots(selectedScheduleId);
       setSlots(slotView.slots);
-      
-      // Keep local selection synced
-      const updatedSlot = slotView.slots.find(s => s.reservationId === reservationId);
+
+      const updatedSlot = slotView.slots.find(
+        (s) => s.reservationId === reservationId
+      );
       if (updatedSlot) {
         setSelectedSlot(updatedSlot);
       }
-      
-      // Clear notes after completing the appointment
+
       if (targetStatus === 'completed') {
         setNotes('');
         setHealthFolderUnlocked(false);
         setHealthData(null);
       }
     } catch (err) {
-      console.error('Failed to transition queue state:', err);
-      setError(err instanceof Error ? err.message : 'Failed to update queue slot status.');
+      setError(
+        err instanceof Error ? err.message : 'Failed to update consultation status.'
+      );
     } finally {
       setUpdatingStatus(false);
     }
@@ -147,281 +149,322 @@ export default function DoctorQueue() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'available':
-        return <span className="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-semibold bg-sand-50 text-sand-500 border border-sand-150">Empty Slot</span>;
+        return (
+          <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-sand-100 text-sand-500">
+            Open
+          </span>
+        );
       case 'scheduled':
-        return <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-sand-100 text-sand-800 border border-sand-200">Scheduled / Waiting</span>;
+        return (
+          <span className="px-2.5 py-0.5 rounded text-[11px] font-medium bg-sand-200/70 text-sand-800">
+            Waiting
+          </span>
+        );
       case 'confirmed':
-        return <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-sand-50 text-sand-900 border border-sand-200 font-semibold animate-pulse">Arrived / Ready</span>;
+        return (
+          <span className="px-2.5 py-0.5 rounded text-[11px] font-medium bg-organic-terracotta/50 text-sand-900">
+            Arrived
+          </span>
+        );
       case 'in_progress':
-        return <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-organic-linen text-sand-900 border border-sand-200 font-bold">With Doctor</span>;
+        return (
+          <span className="px-2.5 py-0.5 rounded text-[11px] font-medium bg-organic-terracotta/85 text-sand-900">
+            In Session
+          </span>
+        );
       case 'completed':
-        return <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-sand-50 text-sand-400 border border-sand-150 line-through">Gone / Checked Out</span>;
+        return (
+          <span className="px-2.5 py-0.5 rounded text-[11px] font-medium bg-sand-100 text-sand-500">
+            Completed
+          </span>
+        );
       case 'no_show':
-        return <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-red-50 text-red-700 border border-red-100">No Show</span>;
+        return (
+          <span className="px-2.5 py-0.5 rounded text-[11px] font-medium bg-sand-200/60 text-sand-600">
+            No Show
+          </span>
+        );
       case 'cancelled':
-        return <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-red-50 text-red-500 border border-red-100">Cancelled</span>;
+        return (
+          <span className="px-2.5 py-0.5 rounded text-[11px] font-medium bg-sand-200/60 text-sand-500">
+            Cancelled
+          </span>
+        );
       default:
         return null;
     }
   };
 
-
-
   return (
-    <div className="max-w-5xl mx-auto p-10 space-y-12">
-      
-      {/* ── Header ── */}
-      <FeatureHeader title="Real-Time Queue Tracker">
+    <div className="max-w-5xl mx-auto px-4 sm:px-10 py-8 sm:py-12 space-y-10">
+      <FeatureHeader
+        eyebrow="Consultation Flow"
+        title="Live Queue"
+        subtitle="Manage patient arrivals, active consultations, and shared medical dossiers in real time."
+      >
         {schedules.length > 0 && (
-          <div className="w-full md:w-64">
-            <Label htmlFor="schedule-select" className="sr-only">Select Session</Label>
-            <Select 
+          <div className="w-full sm:w-auto">
+            <Label htmlFor="schedule-select" className="sr-only">
+              Select Session
+            </Label>
+            <FilterSelect
               id="schedule-select"
               value={selectedScheduleId}
               onChange={(e) => setSelectedScheduleId(e.target.value)}
             >
               {schedules.map((s) => {
-                const sDate = new Date(s.scheduleDate).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+                const sDate = new Date(s.scheduleDate).toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                });
+                const clinicName =
+                  (s.clinicInfo as { clinicName?: string } | undefined)?.clinicName ??
+                  'Clinic';
                 return (
                   <option key={s.id} value={s.id}>
-                    {sDate} ({(s.clinicInfo as any)?.clinicName ?? 'Clinic Location'})
+                    {sDate} · {clinicName}
                   </option>
                 );
               })}
-            </Select>
+            </FilterSelect>
           </div>
         )}
       </FeatureHeader>
 
       {error && (
-        <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600">
+        <div className="px-4 py-3 bg-sand-200/60 rounded-lg text-sm text-sand-800">
           {error}
         </div>
       )}
 
       {loading && slots.length === 0 ? (
-        <div className="flex justify-center items-center py-24">
-          <div className="h-10 w-10 animate-spin rounded-full border-2 border-sand-200 border-t-nescafe" />
-        </div>
+        <div className="py-16 text-sm text-sand-500">Loading patient queue...</div>
       ) : slots.length === 0 ? (
-        <Card className="border-transparent">
-          <CardContent className="p-16 text-center">
-            <CalendarIcon className="mx-auto h-12 w-12 text-sand-400 mb-4" />
-            <h3 className="text-lg font-serif font-medium text-sand-900 mb-2">No Active Schedules</h3>
-            <p className="text-sm text-sand-500 max-w-sm mx-auto mb-6">
-              Create and publish a schedule to activate a live patient tracking session.
-            </p>
-            <Button variant="primary" className="h-12" onClick={() => navigate('/clinic-hours')}>
-              Manage Session Hours
-            </Button>
-          </CardContent>
-        </Card>
+        <div className="py-12 border-b border-sand-200/80 space-y-4">
+          <h3 className="font-serif text-2xl font-normal text-sand-900">
+            No active sessions found
+          </h3>
+          <p className="text-sm text-sand-600 max-w-md">
+            Generate or publish a clinic session to start managing your live patient queue.
+          </p>
+          <Button variant="primary" onClick={() => navigate('/clinic-hours')}>
+            Open Clinic Hub
+          </Button>
+        </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          {/* ── Left Pane: Queue Timeline Slots ── */}
-          <div className="lg:col-span-5 space-y-4 max-h-[calc(100vh-220px)] overflow-y-auto pr-2">
-            <div className="flex justify-between items-center mb-2 px-1">
-              <span className="text-xs font-bold text-sand-500 uppercase tracking-widest">
-                Appointments Sequence
-              </span>
-              <span className="text-xs font-semibold text-sand-900">
-                {slots.filter(s => s.status === 'completed').length} / {slots.filter(s => s.status !== 'available').length} Completed
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          {/* Left Column: Hairline Queue Sequence */}
+          <div className="lg:col-span-5">
+            <div className="flex items-baseline justify-between pb-4 border-b border-sand-200">
+              <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-sand-500">
+                Session Sequence
+              </p>
+              <span className="text-xs text-sand-500">
+                {slots.filter((s) => s.status === 'completed').length} of{' '}
+                {slots.filter((s) => s.status !== 'available').length} completed
               </span>
             </div>
 
-            {slots.map((slot) => {
-              const startStr = new Date(slot.startAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-              const endStr = new Date(slot.endAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-              const isSelected = selectedSlot?.slotIndex === slot.slotIndex;
-              const hasBooking = slot.status !== 'available';
+            <div className="divide-y divide-sand-200/80 border-b border-sand-200/80 max-h-[620px] overflow-y-auto custom-scrollbar">
+              {slots.map((slot) => {
+                const startStr = new Date(slot.startAt).toLocaleTimeString('en-US', {
+                  hour: 'numeric',
+                  minute: '2-digit',
+                });
+                const isSelected = selectedSlot?.slotIndex === slot.slotIndex;
+                const hasBooking = slot.status !== 'available';
 
-              return (
-                <Card 
-                  key={slot.slotIndex} 
-                  interactive={hasBooking}
-                  selected={isSelected}
-                  className={isSelected ? "" : !hasBooking ? "opacity-65 bg-sand-50/40 border-transparent" : "border-transparent"}
-                  onClick={() => hasBooking && setSelectedSlot(slot)}
-                >
-                  <CardContent className="p-4 flex justify-between items-start gap-4">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-serif text-sm font-semibold text-sand-500">Slot #{slot.slotIndex + 1}</span>
-                        <span className="text-xs text-sand-400 font-medium">&bull; {startStr} - {endStr}</span>
+                return (
+                  <button
+                    key={slot.slotIndex}
+                    type="button"
+                    disabled={!hasBooking}
+                    onClick={() => {
+                      if (hasBooking) {
+                        setSelectedSlot(slot);
+                        setHealthFolderUnlocked(false);
+                        setHealthData(null);
+                      }
+                    }}
+                    className={`w-full text-left py-4 px-3 transition-colors flex items-start justify-between gap-3 ${
+                      isSelected
+                        ? 'bg-organic-terracotta/30'
+                        : hasBooking
+                        ? 'hover:bg-sand-100/60 cursor-pointer'
+                        : 'opacity-50 cursor-default'
+                    }`}
+                  >
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex items-center gap-2 text-xs text-sand-500">
+                        <span>#{slot.slotIndex + 1}</span>
+                        <span>·</span>
+                        <span>{startStr}</span>
+                        {slot.shareHealthData && (
+                          <>
+                            <span>·</span>
+                            <span className="text-sand-800 font-medium">Dossier Shared</span>
+                          </>
+                        )}
                       </div>
-                      
-                      <h4 className="text-base font-semibold text-sand-900 mt-1">
-                        {hasBooking ? slot.patientLabel : 'Vacant Slot'}
-                      </h4>
-
+                      <p className="text-sm font-medium text-sand-900 truncate">
+                        {hasBooking ? slot.patientLabel : 'Open Slot'}
+                      </p>
                       {hasBooking && slot.reason && (
-                        <p className="text-xs text-sand-500 line-clamp-1 italic">
-                          "{slot.reason}"
+                        <p className="text-xs text-sand-500 line-clamp-1">
+                          {slot.reason}
                         </p>
                       )}
-
-                      {slot.shareHealthData && (
-                        <div className="flex items-center gap-1.5 mt-2 text-[11px] font-bold text-sand-900 uppercase tracking-wider">
-                          <LabIcon className="h-3 w-3 shrink-0" />
-                          <span>Dossier Shared</span>
-                        </div>
-                      )}
                     </div>
 
-                    <div className="flex flex-col items-end gap-2 shrink-0">
-                      {getStatusBadge(slot.status)}
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
+                    <div className="shrink-0 pt-0.5">{getStatusBadge(slot.status)}</div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* ── Right Pane: Active Workspace ── */}
-          <div className="lg:col-span-7">
+          {/* Right Column: Active Consultation Workspace */}
+          <div className="lg:col-span-7 space-y-10">
             {selectedSlot ? (
-              <div className="space-y-6">
-                
-                {/* Workspace Hub card */}
-                <Card className="border-transparent">
-                  <CardHeader className="pb-4">
-                    <div className="flex flex-wrap justify-between items-start gap-4">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-sand-900 uppercase tracking-wider">Clinical Workspace</span>
-                          <span className="text-xs text-sand-400 font-medium">| Slot #{selectedSlot.slotIndex + 1}</span>
-                        </div>
-                        <CardTitle className="mt-1">
-                          {selectedSlot.patientLabel}
-                        </CardTitle>
-                        <p className="text-xs text-sand-500 mt-1 font-medium">
-                          Session time: {new Date(selectedSlot.startAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - {new Date(selectedSlot.endAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                        </p>
-                      </div>
-                      <div className="shrink-0 pt-1">
-                        {getStatusBadge(selectedSlot.status)}
-                      </div>
-                    </div>
-                  </CardHeader>
-                  
-                  <CardContent className="p-6 space-y-6">
-                    {/* Progress Flow Description */}
-                    <div>
-                      <h4 className="text-xs font-bold text-sand-500 uppercase tracking-widest mb-1.5">Stated Consultation Reason</h4>
-                      <p className="text-sm text-sand-800 italic leading-relaxed">
-                        "{selectedSlot.reason ?? 'No detailed booking reason provided.'}"
+              <>
+                <div className="space-y-6">
+                  <div className="pb-5 border-b border-sand-200 flex items-start justify-between gap-4">
+                    <div className="space-y-1">
+                      <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-sand-500">
+                        Slot #{selectedSlot.slotIndex + 1} ·{' '}
+                        {new Date(selectedSlot.startAt).toLocaleTimeString('en-US', {
+                          hour: 'numeric',
+                          minute: '2-digit',
+                        })}{' '}
+                        to{' '}
+                        {new Date(selectedSlot.endAt).toLocaleTimeString('en-US', {
+                          hour: 'numeric',
+                          minute: '2-digit',
+                        })}
                       </p>
+                      <h2 className="font-serif text-3xl font-normal text-sand-900">
+                        {selectedSlot.patientLabel}
+                      </h2>
                     </div>
+                    <div className="pt-1">{getStatusBadge(selectedSlot.status)}</div>
+                  </div>
 
-                    {/* Operational Flow Buttons */}
-                    <div className="border-t border-sand-150 pt-5 space-y-4">
-                      <h4 className="text-xs font-bold text-sand-500 uppercase tracking-widest mb-3">Consultation Lifecycle Controls</h4>
-                      
-                      {selectedSlot.status === 'scheduled' && (
-                        <div className="flex flex-col gap-3">
-                          <p className="text-xs text-sand-500 leading-relaxed">
-                            Mark the patient as arrived when they arrive in your waiting room.
-                          </p>
-                          <Button 
-                            variant="primary" 
-                            className="h-12 w-full font-bold shadow-sm"
-                            disabled={updatingStatus}
-                            onClick={() => handleUpdateStatus(selectedSlot.reservationId!, 'confirmed')}
-                          >
-                            {updatingStatus ? 'Updating...' : 'Mark Patient as Arrived'}
-                          </Button>
-                        </div>
-                      )}
+                  <div className="space-y-1.5">
+                    <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-sand-500">
+                      Consultation Reason
+                    </p>
+                    <p className="text-sm text-sand-800 leading-relaxed">
+                      {selectedSlot.reason || 'General clinical consultation.'}
+                    </p>
+                  </div>
 
-                      {selectedSlot.status === 'confirmed' && (
-                        <div className="flex flex-col gap-3">
-                          <p className="text-xs text-sand-500 leading-relaxed">
-                            Start the active clinical session. This shifts state and registers the time block.
-                          </p>
-                          <Button 
-                            variant="primary" 
-                            className="h-12 w-full font-bold"
-                            disabled={updatingStatus}
-                            onClick={() => handleUpdateStatus(selectedSlot.reservationId!, 'in_progress')}
-                          >
-                            {updatingStatus ? 'Starting...' : 'Start Consultation Session'}
-                          </Button>
-                        </div>
-                      )}
-
-                      {selectedSlot.status === 'in_progress' && (
-                        <div className="space-y-4">
-                          <div className="flex flex-col gap-2">
-                            <Label htmlFor="clinical-notes" className="text-xs font-bold text-sand-500 uppercase tracking-widest">
-                              Private Consultation Observations (Clinical Notes)
-                            </Label>
-                            <textarea
-                              id="clinical-notes"
-                              rows={4}
-                              className="w-full rounded-lg border border-sand-200 bg-white p-3 text-sm text-sand-900 placeholder-sand-400 focus:border-nescafe focus:outline-none focus:ring-1 focus:ring-nescafe/50"
-                              placeholder="Record physical findings, symptoms, diagnosis, and care plans here securely..."
-                              value={notes}
-                              onChange={(e) => setNotes(e.target.value)}
-                            />
-                          </div>
-
-                          <div className="flex gap-4">
-                            <Button 
-                              variant="primary" 
-                              className="h-12 flex-1 font-bold shadow-sm"
-                              disabled={updatingStatus}
-                              onClick={() => handleUpdateStatus(selectedSlot.reservationId!, 'completed')}
-                            >
-                              {updatingStatus ? 'Saving...' : 'End Session & Check Out'}
-                            </Button>
-                          </div>
-                        </div>
-                      )}
-
-                      {selectedSlot.status === 'completed' && (
-                        <div className="space-y-1">
-                          <p className="text-xs text-sand-900 font-semibold flex items-center gap-1.5">
-                            <svg className="h-4 w-4 text-olive-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                            This consultation session has closed.
-                          </p>
-                          <p className="text-xs text-sand-500 leading-relaxed">
-                            The patient has been checked out. A secure anonymized review link has been scheduled and will be sent automatically.
-                          </p>
-                        </div>
-                      )}
-
-                      {(selectedSlot.status === 'cancelled' || selectedSlot.status === 'no_show') && (
-                        <p className="text-xs text-red-700">
-                          This session has concluded with state: <strong>{selectedSlot.status}</strong>.
+                  {/* Lifecycle Controls */}
+                  <div className="pt-4 border-t border-sand-200/80 space-y-4">
+                    {selectedSlot.status === 'scheduled' && (
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <p className="text-xs text-sand-600">
+                          Confirm arrival once the patient checks in at reception.
                         </p>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
+                        <Button
+                          variant="primary"
+                          disabled={updatingStatus}
+                          onClick={() =>
+                            void handleUpdateStatus(
+                              selectedSlot.reservationId!,
+                              'confirmed'
+                            )
+                          }
+                        >
+                          {updatingStatus ? 'Updating...' : 'Mark Patient Arrived'}
+                        </Button>
+                      </div>
+                    )}
 
-                {/* ── Decrypted Health Data (HIPAA ABAC) Panel ── */}
-                <HealthDossierViewer
-                  healthData={healthData}
-                  loadingHealthData={loadingHealthData}
-                  healthDataError={healthDataError}
-                  healthFolderUnlocked={healthFolderUnlocked}
-                  onAccessData={() => handleAccessHealthData(selectedSlot.reservationId!)}
-                  sharedByPatient={selectedSlot.shareHealthData ?? false}
-                />
-              </div>
+                    {selectedSlot.status === 'confirmed' && (
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <p className="text-xs text-sand-600">
+                          Patient is in the waiting area and ready to begin the consultation.
+                        </p>
+                        <Button
+                          variant="primary"
+                          disabled={updatingStatus}
+                          onClick={() =>
+                            void handleUpdateStatus(
+                              selectedSlot.reservationId!,
+                              'in_progress'
+                            )
+                          }
+                        >
+                          {updatingStatus ? 'Starting...' : 'Start Consultation'}
+                        </Button>
+                      </div>
+                    )}
+
+                    {selectedSlot.status === 'in_progress' && (
+                      <div className="space-y-4">
+                        <div className="space-y-2">
+                          <Label
+                            htmlFor="clinical-notes"
+                            className="text-[11px] font-medium tracking-[0.18em] uppercase text-sand-500"
+                          >
+                            Clinical Observations
+                          </Label>
+                          <textarea
+                            id="clinical-notes"
+                            rows={3}
+                            className="w-full rounded-lg border border-sand-200/80 bg-surface-card p-3.5 text-sm text-sand-900 placeholder:text-sand-400 focus:border-sand-400 focus:bg-white focus:outline-none"
+                            placeholder="Record observations, diagnosis, and follow-up plan..."
+                            value={notes}
+                            onChange={(e) => setNotes(e.target.value)}
+                          />
+                        </div>
+
+                        <div className="flex justify-end">
+                          <Button
+                            variant="primary"
+                            disabled={updatingStatus}
+                            onClick={() =>
+                              void handleUpdateStatus(
+                                selectedSlot.reservationId!,
+                                'completed'
+                              )
+                            }
+                          >
+                            {updatingStatus ? 'Completing...' : 'Complete Session'}
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+
+                    {selectedSlot.status === 'completed' && (
+                      <p className="text-xs text-sand-600">
+                        This consultation has been completed and checked out.
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Patient Health Dossier */}
+                <div className="pt-6 border-t border-sand-200">
+                  <HealthDossierViewer
+                    healthData={healthData}
+                    loadingHealthData={loadingHealthData}
+                    healthDataError={healthDataError}
+                    healthFolderUnlocked={healthFolderUnlocked}
+                    onAccessData={() =>
+                      void handleAccessHealthData(selectedSlot.reservationId!)
+                    }
+                    sharedByPatient={selectedSlot.shareHealthData ?? false}
+                  />
+                </div>
+              </>
             ) : (
-              <Card className="border-transparent">
-                <CardContent className="p-16 text-center">
-                  <DashboardIcon className="mx-auto h-12 w-12 text-sand-400 mb-4" />
-                  <h3 className="text-lg font-serif font-medium text-sand-900 mb-1">Queue Workspace Hub</h3>
-                  <p className="text-sm text-sand-500 max-w-sm mx-auto">
-                    Select any patient from the sequence schedule to begin the digital workspace consultation.
-                  </p>
-                </CardContent>
-              </Card>
+              <div className="py-12 border-b border-sand-200/80">
+                <p className="text-sm text-sand-500">
+                  Select a booked patient from the sequence on the left to view consultation details.
+                </p>
+              </div>
             )}
           </div>
         </div>

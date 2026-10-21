@@ -1,11 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { Card, CardContent, CardTitle } from '../../components/ui/Card';
+import { useEffect, useState } from 'react';
 import { Button } from '../../components/ui/Button';
-import { 
-  LabIcon, 
-  ProfileIcon, 
-  CalendarIcon 
-} from '../../components/Icons';
+import { CalendarIcon } from '../../components/Icons';
 import { medicalApi, Reservation, PatientHealthData } from '../../services/medicalApi';
 import { FeatureHeader } from '../../components/FeatureHeader';
 import { HealthDossierViewer } from '../../components/HealthDossierViewer';
@@ -17,31 +12,10 @@ export default function DoctorSharedRecords() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Selected dossier decryption state
   const [selectedReservation, setSelectedReservation] = useState<Reservation | null>(null);
   const [healthData, setHealthData] = useState<PatientHealthData | null>(null);
   const [loadingHealthData, setLoadingHealthData] = useState(false);
   const [healthDataError, setHealthDataError] = useState<string | null>(null);
-
-
-  useEffect(() => {
-    async function loadSharedRecords() {
-      try {
-        setLoading(true);
-        const result = await medicalApi.fetchDoctorSharedRecords(page, 10);
-        setSharedReservations(result.reservations);
-        setTotal(result.total);
-        setError(null);
-      } catch (err) {
-        console.error('Failed to load shared reservations:', err);
-        setError('Error loading shared clinical folders list.');
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    void loadSharedRecords();
-  }, [page]);
 
   const handleAccessDossier = async (res: Reservation) => {
     setSelectedReservation(res);
@@ -53,140 +27,173 @@ export default function DoctorSharedRecords() {
       const data = await medicalApi.fetchPatientDataForReservation(res.id);
       setHealthData(data);
     } catch (err) {
-      console.error('HIPAA timeframe constraint failed:', err);
       setHealthDataError(
-        err instanceof Error 
-          ? err.message 
-          : 'Access Forbidden: Under HIPAA attribute-based control rules, patient health histories are encrypted and only decryptable on the exact day of the consult.'
+        err instanceof Error
+          ? err.message
+          : 'Patient health histories are encrypted and only accessible on the scheduled day of the consultation.'
       );
     } finally {
       setLoadingHealthData(false);
     }
   };
 
+  useEffect(() => {
+    async function loadSharedRecords() {
+      try {
+        setLoading(true);
+        const result = await medicalApi.fetchDoctorSharedRecords(page, 10);
+        setSharedReservations(result.reservations);
+        setTotal(result.total);
+        setError(null);
+        if (result.reservations.length > 0 && !selectedReservation) {
+          void handleAccessDossier(result.reservations[0]);
+        }
+      } catch (err) {
+        console.error('Failed to load shared reservations:', err);
+        setError('Error loading shared patient records.');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    void loadSharedRecords();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page]);
+
   return (
-    <div className="max-w-5xl mx-auto p-10 space-y-12">
-      
-      {/* ── Header ── */}
-      <FeatureHeader title="Shared Health Folder Portal" />
+    <div className="max-w-5xl mx-auto px-4 sm:px-10 py-8 sm:py-12 space-y-10">
+      <FeatureHeader
+        eyebrow="Authorized Clinical Access"
+        title="Patient Records"
+        subtitle="Review laboratory biomarkers and clinical summaries shared by patients for their consultations."
+      />
 
       {error && (
-        <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600">
+        <div className="px-4 py-3 bg-sand-200/60 rounded-lg text-sm text-sand-800">
           {error}
         </div>
       )}
 
       {loading && sharedReservations.length === 0 ? (
-        <div className="flex justify-center items-center py-24">
-          <div className="h-10 w-10 animate-spin rounded-full border-2 border-sand-200 border-t-nescafe" />
-        </div>
+        <div className="py-16 text-sm text-sand-500">Loading shared records...</div>
       ) : sharedReservations.length === 0 ? (
-        <Card className="border-transparent">
-          <CardContent className="p-16 text-center">
-            <LabIcon className="mx-auto h-12 w-12 text-sand-400 mb-4" />
-            <h3 className="text-lg font-serif font-medium text-sand-900 mb-2">No Health Folders Shared With You</h3>
-            <p className="text-sm text-sand-500 max-w-sm mx-auto">
-              Any patient bookings scheduled with you that authorize record sharing will automatically catalog here.
-            </p>
-          </CardContent>
-        </Card>
+        <div className="py-12 border-b border-sand-200/80 space-y-2">
+          <h3 className="font-serif text-2xl font-normal text-sand-900">
+            No shared records yet
+          </h3>
+          <p className="text-sm text-sand-600 max-w-md">
+            Patients who enable record sharing when booking an appointment will appear here.
+          </p>
+        </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          {/* ── Left Pane: Patient Authorization Catalog ── */}
-          <div className="lg:col-span-5 space-y-4 max-h-[700px] overflow-y-auto pr-2">
-            <span className="text-xs font-bold text-sand-500 uppercase tracking-widest block mb-2 px-1">
-              Authorized Clinician Portals ({total})
-            </span>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          {/* Left Column: Hairline Patient List */}
+          <div className="lg:col-span-4">
+            <div className="pb-4 border-b border-sand-200">
+              <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-sand-500">
+                Authorized Dossiers ({total})
+              </p>
+            </div>
 
-            {sharedReservations.map((res) => {
-              const resDate = new Date(res.startAt).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
-              const startStr = new Date(res.startAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-              const isSelected = selectedReservation?.id === res.id;
-              
-              // Progressive disclosure name logic
-              const patientName = res.userId ? `Patient (${res.id.slice(0, 5)})` : 'Authorized Patient';
+            <div className="divide-y divide-sand-200/80 border-b border-sand-200/80">
+              {sharedReservations.map((res) => {
+                const resDate = new Date(res.startAt).toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                });
+                const startStr = new Date(res.startAt).toLocaleTimeString('en-US', {
+                  hour: 'numeric',
+                  minute: '2-digit',
+                });
+                const isSelected = selectedReservation?.id === res.id;
+                const patientName = `Patient #${res.id.slice(0, 5).toUpperCase()}`;
 
-              return (
-                <Card 
-                  key={res.id} 
-                  interactive
-                  selected={isSelected}
-                  className={isSelected ? "" : "border-transparent"}
-                  onClick={() => handleAccessDossier(res)}
-                >
-                  <CardContent className="p-4 space-y-2">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <span className="text-xs font-semibold text-sand-400">Secure Token Dossier</span>
-                        <h4 className="text-base font-semibold text-sand-900 mt-0.5">
-                          {res.doctorSchedule?.clinicInfo?.clinicName ?? patientName}
-                        </h4>
-                      </div>
-                      <span className="inline-flex px-1.5 py-0.5 rounded-lg text-[10px] font-bold bg-sand-50 text-sand-900 border border-sand-200 uppercase tracking-wider">
-                        Authorized
+                return (
+                  <button
+                    key={res.id}
+                    type="button"
+                    onClick={() => void handleAccessDossier(res)}
+                    className={`w-full text-left py-4 px-3 transition-colors space-y-1.5 ${
+                      isSelected ? 'bg-organic-terracotta/30' : 'hover:bg-sand-100/60'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-medium text-sand-900">
+                        {patientName}
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-organic-terracotta/45 text-sand-800 text-[10px] font-medium">
+                        Shared
                       </span>
                     </div>
 
-                    <div className="text-xs text-sand-500 flex items-center gap-1.5 font-medium">
+                    <div className="text-xs text-sand-500 flex items-center gap-1.5">
                       <CalendarIcon className="h-3.5 w-3.5 shrink-0 text-sand-400" />
-                      <span>{resDate} &bull; {startStr}</span>
+                      <span>
+                        {resDate} · {startStr}
+                      </span>
                     </div>
 
-                    <p className="text-xs text-sand-600 line-clamp-1 italic pt-0.5">
-                      "{res.reason ?? 'General consult.'}"
-                    </p>
-                  </CardContent>
-                </Card>
-              );
-            })}
+                    {res.reason && (
+                      <p className="text-xs text-sand-600 line-clamp-1">
+                        {res.reason}
+                      </p>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
 
-            {/* Pagination Controls */}
             {total > 10 && (
-              <div className="flex justify-between items-center pt-2">
+              <div className="flex justify-between items-center pt-4">
                 <Button
                   variant="outline"
                   disabled={page === 1}
-                  onClick={() => setPage(p => p - 1)}
+                  onClick={() => setPage((p) => p - 1)}
                 >
-                  Prev Page
+                  Previous
                 </Button>
-                <span className="text-xs text-sand-500 font-medium">Page {page} of {Math.ceil(total / 10)}</span>
+                <span className="text-xs text-sand-500">
+                  Page {page} of {Math.ceil(total / 10)}
+                </span>
                 <Button
                   variant="outline"
                   disabled={page * 10 >= total}
-                  onClick={() => setPage(p => p + 1)}
+                  onClick={() => setPage((p) => p + 1)}
                 >
-                  Next Page
+                  Next
                 </Button>
               </div>
             )}
           </div>
 
-          {/* ── Right Pane: Decrypted History dossier Viewer ── */}
-          <div className="lg:col-span-7">
+          {/* Right Column: Decrypted Dossier */}
+          <div className="lg:col-span-8">
             {selectedReservation ? (
-              <div className="space-y-6">
-                
-                {/* Dossier Header Info */}
-                <Card className="border-transparent">
-                  <CardContent className="p-6 space-y-4">
-                    <div>
-                      <span className="text-xs font-bold text-sand-900 uppercase tracking-wider">
-                        Secure Record Decryption Window
-                      </span>
-                      <CardTitle className="mt-1">
-                        Folder: Patient #{selectedReservation.id.slice(0, 5).toUpperCase()}
-                      </CardTitle>
-                      <p className="text-xs text-sand-500 mt-1">
-                        Associated Appointment Date: {new Date(selectedReservation.startAt).toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
-                      </p>
-                    </div>
+              <div className="space-y-8">
+                <div className="pb-5 border-b border-sand-200 space-y-1">
+                  <p className="text-[11px] font-medium tracking-[0.18em] uppercase text-sand-500">
+                    Consultation Record ·{' '}
+                    {new Date(selectedReservation.startAt).toLocaleDateString(
+                      'en-US',
+                      {
+                        weekday: 'long',
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                      }
+                    )}
+                  </p>
+                  <h2 className="font-serif text-3xl font-normal text-sand-900">
+                    Patient #{selectedReservation.id.slice(0, 5).toUpperCase()}
+                  </h2>
+                  {selectedReservation.reason && (
+                    <p className="text-sm text-sand-600 pt-1">
+                      Reason for visit: {selectedReservation.reason}
+                    </p>
+                  )}
+                </div>
 
-                  </CardContent>
-                </Card>
-
-                {/* Secure Dossier Data Cards */}
                 <HealthDossierViewer
                   healthData={healthData}
                   loadingHealthData={loadingHealthData}
@@ -197,15 +204,11 @@ export default function DoctorSharedRecords() {
                 />
               </div>
             ) : (
-              <Card className="border-transparent">
-                <CardContent className="p-16 text-center">
-                  <ProfileIcon className="mx-auto h-12 w-12 text-sand-400 mb-4" />
-                  <h3 className="text-lg font-serif font-medium text-sand-900 mb-1">Decryption Dossier Hub</h3>
-                  <p className="text-sm text-sand-500 max-w-sm mx-auto">
-                    Select an authorized patient token from the catalog list to decrypt their health summaries securely.
-                  </p>
-                </CardContent>
-              </Card>
+              <div className="py-12 border-b border-sand-200/80">
+                <p className="text-sm text-sand-500">
+                  Select a shared patient dossier on the left to inspect biomarkers and clinical notes.
+                </p>
+              </div>
             )}
           </div>
         </div>

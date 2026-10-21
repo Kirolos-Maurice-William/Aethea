@@ -16,7 +16,7 @@ export const INITIAL_LAB_TESTS = [
     refText: '4.0 - 5.6',
     status: 'borderline',
     measuredAt: daysAgo(4),
-    orderedBy: 'Dr. Omar Farouk — Aethea Metabolic Unit',
+    orderedBy: 'Dr. Omar Farouk, Aethea Metabolic Unit',
     notes: 'Prediabetes range (5.7% - 6.4%). Repeat in 12 weeks.',
   },
   {
@@ -30,7 +30,7 @@ export const INITIAL_LAB_TESTS = [
     refText: '70 - 99',
     status: 'borderline',
     measuredAt: daysAgo(4),
-    orderedBy: 'Dr. Omar Farouk — Aethea Metabolic Unit',
+    orderedBy: 'Dr. Omar Farouk, Aethea Metabolic Unit',
   },
   {
     id: 'lab-demo-003',
@@ -43,7 +43,7 @@ export const INITIAL_LAB_TESTS = [
     refText: '< 100',
     status: 'high',
     measuredAt: daysAgo(4),
-    orderedBy: 'Dr. Omar Farouk — Aethea Metabolic Unit',
+    orderedBy: 'Dr. Omar Farouk, Aethea Metabolic Unit',
   },
   {
     id: 'lab-demo-004',
@@ -56,7 +56,7 @@ export const INITIAL_LAB_TESTS = [
     refText: '125 - 200',
     status: 'borderline',
     measuredAt: daysAgo(4),
-    orderedBy: 'Dr. Omar Farouk — Aethea Metabolic Unit',
+    orderedBy: 'Dr. Omar Farouk, Aethea Metabolic Unit',
   },
   {
     id: 'lab-demo-005',
@@ -69,7 +69,7 @@ export const INITIAL_LAB_TESTS = [
     refText: '40 - 80',
     status: 'normal',
     measuredAt: daysAgo(4),
-    orderedBy: 'Dr. Omar Farouk — Aethea Metabolic Unit',
+    orderedBy: 'Dr. Omar Farouk, Aethea Metabolic Unit',
   },
   {
     id: 'lab-demo-006',
@@ -82,7 +82,7 @@ export const INITIAL_LAB_TESTS = [
     refText: '< 150',
     status: 'normal',
     measuredAt: daysAgo(4),
-    orderedBy: 'Dr. Omar Farouk — Aethea Metabolic Unit',
+    orderedBy: 'Dr. Omar Farouk, Aethea Metabolic Unit',
   },
   {
     id: 'lab-demo-007',
@@ -95,7 +95,7 @@ export const INITIAL_LAB_TESTS = [
     refText: '30 - 100',
     status: 'low',
     measuredAt: daysAgo(4),
-    orderedBy: 'Dr. Omar Farouk — Aethea Metabolic Unit',
+    orderedBy: 'Dr. Omar Farouk, Aethea Metabolic Unit',
   },
   {
     id: 'lab-demo-008',
@@ -108,7 +108,7 @@ export const INITIAL_LAB_TESTS = [
     refText: '0.6 - 1.1',
     status: 'normal',
     measuredAt: daysAgo(4),
-    orderedBy: 'Dr. Omar Farouk — Aethea Metabolic Unit',
+    orderedBy: 'Dr. Omar Farouk, Aethea Metabolic Unit',
   },
   {
     id: 'lab-demo-009',
@@ -121,7 +121,7 @@ export const INITIAL_LAB_TESTS = [
     refText: '> 90',
     status: 'normal',
     measuredAt: daysAgo(4),
-    orderedBy: 'Dr. Omar Farouk — Aethea Metabolic Unit',
+    orderedBy: 'Dr. Omar Farouk, Aethea Metabolic Unit',
   },
   {
     id: 'lab-demo-010',
@@ -134,7 +134,7 @@ export const INITIAL_LAB_TESTS = [
     refText: '7 - 35',
     status: 'normal',
     measuredAt: daysAgo(4),
-    orderedBy: 'Dr. Omar Farouk — Aethea Metabolic Unit',
+    orderedBy: 'Dr. Omar Farouk, Aethea Metabolic Unit',
   },
   {
     id: 'lab-demo-011',
@@ -147,7 +147,7 @@ export const INITIAL_LAB_TESTS = [
     refText: '12.0 - 15.5',
     status: 'low',
     measuredAt: daysAgo(21),
-    orderedBy: 'Al Mokhtabar Central Lab — Cairo',
+    orderedBy: 'Al Mokhtabar Central Lab, Cairo',
   },
   {
     id: 'lab-demo-012',
@@ -160,7 +160,7 @@ export const INITIAL_LAB_TESTS = [
     refText: '15 - 150',
     status: 'low',
     measuredAt: daysAgo(21),
-    orderedBy: 'Al Mokhtabar Central Lab — Cairo',
+    orderedBy: 'Al Mokhtabar Central Lab, Cairo',
   },
   {
     id: 'lab-demo-013',
@@ -173,7 +173,7 @@ export const INITIAL_LAB_TESTS = [
     refText: '4.5 - 11.0',
     status: 'normal',
     measuredAt: daysAgo(21),
-    orderedBy: 'Al Mokhtabar Central Lab — Cairo',
+    orderedBy: 'Al Mokhtabar Central Lab, Cairo',
   },
   {
     id: 'lab-demo-014',
@@ -186,7 +186,7 @@ export const INITIAL_LAB_TESTS = [
     refText: '150 - 450',
     status: 'normal',
     measuredAt: daysAgo(21),
-    orderedBy: 'Al Mokhtabar Central Lab — Cairo',
+    orderedBy: 'Al Mokhtabar Central Lab, Cairo',
   },
 ];
 
@@ -198,9 +198,9 @@ export const INITIAL_LAB_FEEDBACKS = [
     riskLevel: 'medium',
     relatedMedicines: ['Crestor 10mg Tablets', 'Calcidol 1mcg Tablets', 'Diacurimap 10mg Tablets'],
     doctorAnalysis:
-      'HbA1c at 6.1% and Fasting Blood Glucose at 114 mg/dL confirm insulin resistance within the prediabetic range (5.7%–6.4%). Concurrent borderline dyslipidemia (LDL 138 mg/dL, Total Cholesterol 212 mg/dL) and Vitamin D insufficiency (18 ng/mL). Renal (eGFR 98) and hepatic (ALT 24) function are normal. Recommend glycemic nutrition plan, Vitamin D3 colecalciferol loading, and avoiding sympathomimetic decongestants or systemic corticosteroids.',
+      'HbA1c at 6.1% and Fasting Blood Glucose at 114 mg/dL confirm insulin resistance within the prediabetic range (5.7% to 6.4%). Concurrent borderline dyslipidemia (LDL 138 mg/dL, Total Cholesterol 212 mg/dL) and Vitamin D insufficiency (18 ng/mL). Renal (eGFR 98) and hepatic (ALT 24) function are normal. Recommend glycemic nutrition plan, Vitamin D3 colecalciferol loading, and avoiding sympathomimetic decongestants or systemic corticosteroids.',
     patientSummary:
-      '⚠️ Danger Zone Alert: Your HbA1c (6.1%) and Fasting Blood Glucose (114 mg/dL) place you in the Prediabetes range. This means your blood sugar is elevated above normal, though not yet in the diabetes threshold. Aethea has automatically enabled protective drug-interaction warnings across the Medicine Guide to flag medications that could spike your blood sugar. Additionally, your Vitamin D is low (18 ng/mL) and LDL Cholesterol is slightly elevated (138 mg/dL).',
+      'Your HbA1c (6.1%) and Fasting Blood Glucose (114 mg/dL) place you in the Prediabetes range. This means your blood sugar is elevated above normal, though not yet in the diabetes threshold. Aethea has automatically enabled protective drug-interaction warnings across the Medicine Guide to flag medications that could spike your blood sugar. Additionally, your Vitamin D is low (18 ng/mL) and LDL Cholesterol is slightly elevated (138 mg/dL).',
     createdAt: daysAgo(4),
     updatedAt: daysAgo(4),
     labTests: INITIAL_LAB_TESTS.slice(0, 10),
@@ -496,12 +496,12 @@ export const INITIAL_RESEARCH_ARTICLES = [
     url: 'https://www.nejm.org/doi/full/10.1056/NEJMoa012512',
     category: 'diabetes_nutrition',
     verdict: 'refutes' as const,
-    claim: 'Once your HbA1c reaches the prediabetes range (5.7%–6.4%), developing Type 2 Diabetes is inevitable.',
+    claim: 'Once your HbA1c reaches the prediabetes range (5.7% to 6.4%), developing Type 2 Diabetes is inevitable.',
     plainSummary:
       'In a randomized clinical trial of 3,234 adults with elevated fasting glucose and impaired glucose tolerance, structured dietary modification and 150 minutes of weekly physical activity reduced Type 2 Diabetes progression by 58% (p < 0.001), outperforming metformin therapy alone (31% reduction). Prediabetes is a reversible metabolic window.',
     publishedAt: '2024-03-15T00:00:00.000Z',
     abstract:
-      'BACKGROUND: Impaired glucose tolerance and elevated HbA1c (5.7–6.4%) represent a reversible metabolic window. METHODS: We randomly assigned 3,234 nondiabetic persons with elevated fasting and post-load plasma glucose concentrations to placebo, metformin (850 mg twice daily), or a lifestyle-modification program with the goals of at least a 7% weight loss and at least 150 minutes of physical activity per week. RESULTS: Lifestyle intervention reduced the incidence by 58% (95% CI, 48 to 66%; p < 0.001) and metformin by 31% (95% CI, 17 to 43%; p < 0.001) as compared with placebo.',
+      'BACKGROUND: Impaired glucose tolerance and elevated HbA1c (5.7 to 6.4%) represent a reversible metabolic window. METHODS: We randomly assigned 3,234 nondiabetic persons with elevated fasting and post-load plasma glucose concentrations to placebo, metformin (850 mg twice daily), or a lifestyle-modification program with the goals of at least a 7% weight loss and at least 150 minutes of physical activity per week. RESULTS: Lifestyle intervention reduced the incidence by 58% (95% CI, 48 to 66%; p < 0.001) and metformin by 31% (95% CI, 17 to 43%; p < 0.001) as compared with placebo.',
   },
   {
     id: 'res-paper-002',
@@ -516,7 +516,7 @@ export const INITIAL_RESEARCH_ARTICLES = [
     verdict: 'refutes' as const,
     claim: 'Patients with borderline blood sugar or prediabetes must completely avoid eating whole fruits because natural fruit sugar spikes HbA1c.',
     plainSummary:
-      'Across 187,382 participants followed prospectively, greater consumption of whole fruits—particularly blueberries, grapes, and apples—was significantly associated with a lower risk of developing Type 2 Diabetes (HR 0.74; p < 0.001). The intact cellular fiber matrix slows intestinal fructose absorption, whereas replacing whole fruit with fruit juice increased glycemic risk by 8%.',
+      'Across 187,382 participants followed prospectively, greater consumption of whole fruits (particularly blueberries, grapes, and apples) was significantly associated with a lower risk of developing Type 2 Diabetes (HR 0.74; p < 0.001). The intact cellular fiber matrix slows intestinal fructose absorption, whereas replacing whole fruit with fruit juice increased glycemic risk by 8%.',
     publishedAt: '2024-07-22T00:00:00.000Z',
     abstract:
       'OBJECTIVE: To determine whether individual whole fruits vs. fruit juices differentially affect Type 2 Diabetes risk. DESIGN: Prospective longitudinal cohort study across three large cohorts (n = 187,382). RESULTS: Three servings per week of whole blueberries, grapes, and apples lowered diabetes hazard ratios by 26%, 12%, and 7% respectively, whereas fruit juice consumption increased risk.',
@@ -570,7 +570,7 @@ export const INITIAL_RESEARCH_ARTICLES = [
     verdict: 'supports' as const,
     claim: 'Eating cruciferous vegetables (broccoli, arugula, cabbage) before carbohydrate-rich meals attenuates post-meal glucose excursions.',
     plainSummary:
-      'Clinical and transcriptomic trials demonstrate that sulforaphane and soluble viscous fiber in cruciferous vegetables downregulate hepatic glucose production via NRF2 translocation and reduce HbA1c by 0.3%–0.5% over 12 weeks (p = 0.004) in patients with dysglycemia.',
+      'Clinical and transcriptomic trials demonstrate that sulforaphane and soluble viscous fiber in cruciferous vegetables downregulate hepatic glucose production via NRF2 translocation and reduce HbA1c by 0.3% to 0.5% over 12 weeks (p = 0.004) in patients with dysglycemia.',
     publishedAt: '2025-02-08T00:00:00.000Z',
     abstract:
       'We identified sulforaphane as a potent inhibitor of hepatic glucose production via nuclear translocation of NRF2, decreasing key gluconeogenic enzymes. In a 12-week randomized placebo-controlled trial of 97 patients with dysregulated glucose, concentrated broccoli sprout extract significantly lowered fasting blood glucose and HbA1c (p = 0.004).',
@@ -602,7 +602,7 @@ export const INITIAL_DOCTORS = [
     lastName: 'Farouk',
     specialty: 'Internal Medicine',
     bio: 'Consultant of Internal Medicine, Diabetes & Metabolic Disorders (MD, Kasr Al-Ainy Faculty of Medicine, Cairo University). Specializing in prediabetes reversal, lipidology, and preventive cardiology.',
-    clinicName: 'Aethea Specialized Medical Center — Zamalek',
+    clinicName: 'Aethea Specialized Medical Center, Zamalek',
     address: '14 Brazil St, Zamalek, Cairo',
     locationUrl: 'https://maps.google.com/?q=30.0626,31.2197',
     city: 'Cairo',
@@ -611,7 +611,7 @@ export const INITIAL_DOCTORS = [
     languages: ['Arabic', 'English'],
     savedClinics: [
       {
-        name: 'Aethea Specialized Medical Center — Zamalek',
+        name: 'Aethea Specialized Medical Center, Zamalek',
         address: '14 Brazil St, Zamalek, Cairo',
         city: 'Cairo',
         consultFee: 450,
@@ -625,7 +625,7 @@ export const INITIAL_DOCTORS = [
     lastName: 'Mansour',
     specialty: 'Orthopedics',
     bio: 'Professor of Orthopedic Trauma & Hand Surgery. Fellowship in Upper Extremity Reconstruction & Sports Injuries.',
-    clinicName: 'Cairo Bone & Joint Institute — Maadi',
+    clinicName: 'Cairo Bone & Joint Institute, Maadi',
     address: '9 Road 216, Degla, Maadi, Cairo',
     locationUrl: 'https://maps.google.com/?q=29.9602,31.2769',
     city: 'Cairo',
@@ -641,7 +641,7 @@ export const INITIAL_DOCTORS = [
     lastName: 'El-Gendy',
     specialty: 'Cardiology',
     bio: 'Consultant Interventional Cardiologist & Lipid Specialist. Fellow of the European Society of Cardiology (FESC).',
-    clinicName: 'Nile Heart & Vascular Clinic — Heliopolis',
+    clinicName: 'Nile Heart & Vascular Clinic, Heliopolis',
     address: '42 El-Thawra St, Korba, Heliopolis, Cairo',
     locationUrl: 'https://maps.google.com/?q=30.0889,31.3282',
     city: 'Cairo',
@@ -688,7 +688,7 @@ export const INITIAL_DOCTOR_SCHEDULES = [
     isPublished: true,
     bookingMode: 'slot' as const,
     clinicInfo: {
-      clinicName: 'Aethea Specialized Medical Center — Zamalek',
+      clinicName: 'Aethea Specialized Medical Center, Zamalek',
       address: '14 Brazil St, Zamalek, Cairo',
       city: 'Cairo',
       consultFee: 450,
@@ -708,7 +708,7 @@ export const INITIAL_DOCTOR_SCHEDULES = [
     isPublished: true,
     bookingMode: 'slot' as const,
     clinicInfo: {
-      clinicName: 'Aethea Specialized Medical Center — Zamalek',
+      clinicName: 'Aethea Specialized Medical Center, Zamalek',
       address: '14 Brazil St, Zamalek, Cairo',
       city: 'Cairo',
       consultFee: 450,
@@ -728,7 +728,7 @@ export const INITIAL_DOCTOR_SCHEDULES = [
     isPublished: true,
     bookingMode: 'slot' as const,
     clinicInfo: {
-      clinicName: 'Cairo Bone & Joint Institute — Maadi',
+      clinicName: 'Cairo Bone & Joint Institute, Maadi',
       address: '9 Road 216, Degla, Maadi, Cairo',
       city: 'Cairo',
       consultFee: 550,
@@ -748,7 +748,7 @@ export const INITIAL_DOCTOR_SCHEDULES = [
     isPublished: false,
     bookingMode: 'slot' as const,
     clinicInfo: {
-      clinicName: 'Aethea Specialized Medical Center — Zamalek',
+      clinicName: 'Aethea Specialized Medical Center, Zamalek',
       address: '14 Brazil St, Zamalek, Cairo',
       city: 'Cairo',
       consultFee: 450,
@@ -967,7 +967,7 @@ export const INITIAL_NEARBY_PLACES = {
   hospital: [
     {
       id: 'place-hosp-1',
-      name: 'As-Salam International Hospital — Maadi',
+      name: 'As-Salam International Hospital, Maadi',
       address: 'Corniche El Nil, Maadi, Cairo',
       rating: 4.6,
       ratingsCount: 1840,
@@ -976,7 +976,7 @@ export const INITIAL_NEARBY_PLACES = {
     },
     {
       id: 'place-hosp-2',
-      name: 'Anglo-American Hospital — Zamalek',
+      name: 'Anglo-American Hospital, Zamalek',
       address: 'El Gezira St, Zamalek, Cairo',
       rating: 4.5,
       ratingsCount: 920,
@@ -994,7 +994,7 @@ export const INITIAL_NEARBY_PLACES = {
     },
     {
       id: 'place-hosp-4',
-      name: 'Cleopatra Hospital — Heliopolis',
+      name: 'Cleopatra Hospital, Heliopolis',
       address: '39 Cleopatra St, Salah El-Din Square, Heliopolis, Cairo',
       rating: 4.5,
       ratingsCount: 1490,
@@ -1005,7 +1005,7 @@ export const INITIAL_NEARBY_PLACES = {
   doctor: [
     {
       id: 'place-doc-1',
-      name: 'Aethea Specialized Medical Center — Dr. Omar Farouk',
+      name: 'Aethea Specialized Medical Center, Dr. Omar Farouk',
       address: '14 Brazil St, Zamalek, Cairo',
       rating: 4.9,
       ratingsCount: 215,
@@ -1014,7 +1014,7 @@ export const INITIAL_NEARBY_PLACES = {
     },
     {
       id: 'place-doc-2',
-      name: 'Cairo Bone & Joint Institute — Dr. Nadia Mansour',
+      name: 'Cairo Bone & Joint Institute, Dr. Nadia Mansour',
       address: '9 Road 216, Degla, Maadi, Cairo',
       rating: 4.8,
       ratingsCount: 178,
@@ -1023,7 +1023,7 @@ export const INITIAL_NEARBY_PLACES = {
     },
     {
       id: 'place-doc-3',
-      name: 'Nile Heart & Vascular Clinic — Dr. Tarek El-Gendy',
+      name: 'Nile Heart & Vascular Clinic, Dr. Tarek El-Gendy',
       address: '42 El-Thawra St, Korba, Heliopolis, Cairo',
       rating: 4.9,
       ratingsCount: 310,
@@ -1034,7 +1034,7 @@ export const INITIAL_NEARBY_PLACES = {
   pharmacy: [
     {
       id: 'place-pharm-1',
-      name: 'El Ezaby Pharmacy — 24/7 Zamalek Branch',
+      name: 'El Ezaby Pharmacy, Zamalek Branch',
       address: '26th of July St, Zamalek, Cairo',
       rating: 4.7,
       ratingsCount: 640,
@@ -1043,7 +1043,7 @@ export const INITIAL_NEARBY_PLACES = {
     },
     {
       id: 'place-pharm-2',
-      name: 'Seif Pharmacies — Dokki & Mohandessin',
+      name: 'Seif Pharmacies, Dokki & Mohandessin',
       address: 'Tahrir St, Dokki, Giza',
       rating: 4.6,
       ratingsCount: 510,
@@ -1052,7 +1052,7 @@ export const INITIAL_NEARBY_PLACES = {
     },
     {
       id: 'place-pharm-3',
-      name: '19011 / Delmar Pharmacy — Maadi Grand Mall',
+      name: 'Delmar Pharmacy, Maadi Grand Mall',
       address: 'Maadi, Cairo',
       rating: 4.5,
       ratingsCount: 380,
@@ -1067,8 +1067,8 @@ export const INITIAL_NOTIFICATIONS = [
     id: 'notif-demo-001',
     userId: GUEST_IDS.patientUserId,
     type: 'lab_result_ready',
-    title: 'AI Lab Extraction Complete — Prediabetes Alert',
-    body: 'LlamaParse + Gemini 2.5 extracted 10 biomarkers from your Al Mokhtabar report. HbA1c (6.1%) triggered automatic Medicine Guide safety flags.',
+    title: 'Lab Extraction Complete: Prediabetes Alert',
+    body: 'Extracted 10 biomarkers from your Al Mokhtabar report. HbA1c (6.1%) triggered automatic Medicine Guide safety flags.',
     isRead: false,
     metadata: { feedbackId: 'fb-demo-001' },
     createdAt: daysAgo(4),

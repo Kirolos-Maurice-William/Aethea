@@ -65,7 +65,7 @@ export default function DashboardPage() {
             <ArrowUpRight className="w-3.5 h-3.5 text-sand-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-sand-800" />
           </div>
           <p className="font-serif text-4xl font-normal text-sand-900 tracking-tight">
-            {labsLoading ? '—' : labTests.length}
+            {labsLoading ? '...' : labTests.length}
           </p>
           <p className="text-xs text-sand-500 mt-1.5">
             {flaggedLabs.length > 0
@@ -99,7 +99,7 @@ export default function DashboardPage() {
             <ArrowUpRight className="w-3.5 h-3.5 text-sand-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-sand-800" />
           </div>
           <p className="font-serif text-4xl font-normal text-sand-900 tracking-tight">
-            {reservationsLoading ? '—' : upcomingReservations.length}
+            {reservationsLoading ? '...' : upcomingReservations.length}
           </p>
           <p className="text-xs text-sand-500 mt-1.5 truncate">
             {nextReservation?.doctor
@@ -162,7 +162,7 @@ export default function DashboardPage() {
                   const refText =
                     test.referenceRange?.text ||
                     (test.referenceRange?.min != null && test.referenceRange?.max != null
-                      ? `${test.referenceRange.min} – ${test.referenceRange.max} ${test.unit}`
+                      ? `${test.referenceRange.min} to ${test.referenceRange.max} ${test.unit}`
                       : null);
 
                   return (
